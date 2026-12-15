@@ -1,0 +1,50 @@
+{
+  "name": "mawed-backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "test": "jest --runInBand --testPathPatterns=src",
+    "test:e2e": "jest --runInBand --testPathPatterns=test/",
+    "typeorm": "typeorm-ts-node-commonjs -d src/database/data-source.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/platform-express": "^11",
+    "@nestjs/config": "^4",
+    "@nestjs/swagger": "^11",
+    "@nestjs/typeorm": "^11",
+    "@nestjs/mongoose": "^11",
+    "mongoose": "^8",
+    "typeorm": "^0.3.28",
+    "pg": "^8",
+    "rxjs": "^7",
+    "reflect-metadata": "^0.2",
+    "class-transformer": "^0.5",
+    "class-validator": "^0.14",
+    "dotenv": "^17"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11",
+    "@nestjs/testing": "^11",
+    "@types/express": "^5",
+    "@types/node": "^24",
+    "@types/jest": "^30",
+    "@types/supertest": "^6",
+    "jest": "^30",
+    "supertest": "^7",
+    "ts-jest": "^29",
+    "ts-node": "^10",
+    "typescript": "~5.9.3"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.ts$": "ts-jest"
+    }
+  }
+}
