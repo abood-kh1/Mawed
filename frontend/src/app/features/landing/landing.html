@@ -1,0 +1,22 @@
+<section aria-labelledby="name">
+  <img src="rings.svg" alt="" width="86" height="69" />
+  <h1 id="name">Mawed</h1>
+  <div class="arabic" lang="ar" dir="rtl">موعد</div>
+  <p>Wedding hall booking</p>
+  <div role="status" [attr.data-state]="state()">
+    @switch (state()) {
+      @case ('checking') {
+        Checking connection…
+      }
+      @case ('connected') {
+        Backend connected
+      }
+      @case ('unavailable') {
+        Backend unavailable
+      }
+    }
+  </div>
+  @if (state() === 'unavailable') {
+    <button type="button" (click)="check()">Try again</button>
+  }
+</section>
