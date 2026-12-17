@@ -1,3 +1,5 @@
+import { models } from './database/documents';
+import { entities } from './database/entities';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -26,6 +28,8 @@ import { HealthModule } from './modules/health/health.module';
         serverSelectionTimeoutMS: 5000,
       }),
     }),
+    TypeOrmModule.forFeature(entities),
+    MongooseModule.forFeature(models),
     HealthModule,
   ],
 })
