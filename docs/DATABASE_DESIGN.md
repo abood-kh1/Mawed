@@ -1,56 +1,118 @@
-# Planned data model
+# Mawed persistence model
 
-TASK-001 connects both drivers. TASK-002 will define tables, schemas, indexes, constraints and migrations.
+PostgreSQL 17 is authoritative. Initial1797505287759 creates six domain tables in mawed_db. TypeORM maintains a separate migrations ledger.
 
-## PostgreSQL: mawed_db
+## Relationships
 
-Six planned tables:
+Each child has exactly one parent per foreign key. Each parent can have zero or more children. All seven foreign keys restrict deletion.
 
-- **users** — `id`, `full_name`, `email`, `password_hash`, `phone`, `role`, `is_active`, `created_at`, `updated_at`
+```mermaid
+erDiagram
+    users ||--o{ halls : owns
+    users ||--o{ bookings : requests
+    halls ||--o{ hall_services : offers
+    halls ||--o{ bookings : receives
+    halls ||--o{ blocked_dates : closes
+    bookings ||--o{ booking_services : includes
+    hall_services ||--o{ booking_services : snapshots
+    users {
+        uuid id PK
+        varchar full_name
+        varchar email UK
+        varchar password_hash
+        varchar phone
+        user_role role
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    halls {
+        uuid id PK
+        uuid owner_id FK
+        varchar name
+        text description
+        varchar city
+        varchar address
+        float8 latitude
+        float8 longitude
+        int capacity
+        numeric daily_price
+        text image_url
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    hall_services {
+        uuid id PK
+        uuid hall_id FK
+        varchar name
+        text description
+        numeric price
+        pricing_type pricing_type
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    bookings {
+        uuid id PK
+        uuid hall_id FK
+        uuid customer_id FK
+        date booking_date
+        int guest_count
+        numeric hall_price
+        numeric services_total
+        numeric total_price
+        booking_status status
+        text notes
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    booking_services {
+        uuid id PK
+        uuid booking_id FK
+        uuid hall_service_id FK
+        varchar service_name
+        pricing_type pricing_type
+        numeric unit_price
+        int quantity
+        numeric subtotal
+    }
+    blocked_dates {
+        uuid id PK
+        uuid hall_id FK
+        date blocked_date
+        text reason
+        timestamptz created_at
+    }
+```
 
-- **halls** — `id`, `owner_id`, `name`, `description`, `city`, `address`, `latitude`, `longitude`, `capacity`, `daily_price`, `image_url`, `is_active`, `created_at`, `updated_at`
+## SQL guarantees
 
-- **hall_services** — `id`, `hall_id`, `name`, `description`, `price`, `pricing_type`, `is_active`, `created_at`, `updated_at`
+- UUID keys use gen_random_uuid(). Timestamps default to now(). TypeORM manages updates. Active flags default to true. Nullable fields are phone, descriptions, coordinates, image URL, notes and reason.
+- Users have CUSTOMER, OWNER or ADMIN roles. TypeORM trims and lowercases email. PostgreSQL checks canonical lowercase trimmed storage and uniqueness. Hashes are excluded from default queries, JSON and class-transformer serialization. Raw queries and explicit selections still need care. Only application writers can guarantee a real hash.
+- Halls index owner and city separately. Capacity and daily price must be positive. Latitude and longitude are bounded by ±90 and ±180 respectively. Services index hall_id and use FIXED or PER_GUEST.
+- Bookings index customer and (hall_id, booking_date). Status defaults to PENDING. Only CONFIRMED rows participate in the partial unique index uq_confirmed_hall_booking on the same pair. PENDING, CANCELLED and REJECTED do not reserve a day. Guest count is positive.
+- Booking services uniquely pair booking and service and separately index hall_service_id. Quantities are positive with exactly one for FIXED. Blocked dates uniquely pair hall and date.
+- ILS amounts use NUMERIC(14,2) and decimal strings at TypeORM boundaries. Checks exclude negative values and NaN. SQL enforces total_price = hall_price + services_total and subtotal = unit_price × quantity. Service names, pricing types and amounts are copied snapshots independent of later catalogue edits. Future calculations require exact decimal or integer minor units.
+- Dates are DATE values mapped to YYYY-MM-DD strings. Use Asia/Gaza to determine today without converting booking days to UTC. Historical rows remain valid.
 
-- **bookings** — `id`, `hall_id`, `customer_id`, `booking_date`, `guest_count`, `hall_price`, `services_total`, `total_price`, `status`, `notes`, `created_at`, `updated_at`
+## Transaction protocol and application responsibilities
 
-- **booking_services** — `id`, `booking_id`, `hall_service_id`, `service_name`, `pricing_type`, `unit_price`, `quantity`, `subtotal`
+1. Start a READ COMMITTED transaction. Use its EntityManager exclusively. Call lockHall(manager, id) before reading or writing conflicting state. It takes SELECT FOR UPDATE on the hall. Lock multiple halls by ascending UUID before child rows, then process dates in ascending order.
+2. Re-read current state after acquiring the lock. Validate ownership and roles, active flags, date, capacity, competing confirmations and blocks. Apply this protocol to creation, confirmation, availability changes and relevant hall edits. Commit all SQL changes together or roll back.
+3. Future booking code must validate status transitions, reject competing pending requests atomically on confirmation, obtain trusted prices, match PER_GUEST quantities and sum line items into services_total. Verify each service belongs to the booking hall. The two foreign keys prove existence independently. Composite keys would need a redundant hall_id and matching parent constraints. Triggers would add cross-table maintenance on reassignment. Keep the approved junction and disallow or revalidate reassignment in services.
+4. The partial index cannot arbitrate between bookings and blocked_dates. Mutual exclusion across tables depends on every writer using this protocol and checking the other table. The concurrency examples live only in tests.
 
-- **blocked_dates** — `id`, `hall_id`, `blocked_date`, `reason`, `created_at`
+## MongoDB auxiliary data
 
-Use UUID identifiers.
+Mongoose validates documents in mawed_nosql. Each document has a MongoDB _id. UUID strings refer to PostgreSQL records.
 
-Future implementation must include:
+| Collection | Fields and defaults | Secondary index |
+|---|---|---|
+| user_preferences | userId, theme (light default or dark), language (ar default or en), emailNotifications (true), updatedAt | unique userId |
+| notifications | userId, type, title, message, optional data, isRead (false), createdAt | userId ascending, createdAt descending |
+| activity_logs | userId, action, entityType, entityId, optional metadata, createdAt | entityType and entityId ascending, createdAt descending |
 
-- Appropriate foreign keys.
-- Database-level check constraints.
-- Unique normalized user emails.
-- Unique hall/date combinations for blocked dates.
-- Unique booking/service combinations.
-- Partial unique index preventing multiple confirmed bookings per hall and date.
-- Transaction-safe booking confirmation.
-- Consistent hall-level locking for conflicting booking and availability operations.
-- Historical pricing snapshots.
-- Explicit TypeORM migrations.
+Use validated Mongoose writes. Direct database writes can bypass schema validation. Metadata accepts structured objects and rejects common credential keys recursively. Future writers must allowlist fields and values, exclude secrets from text and avoid copying complete relational entities. UUID format checks cannot guarantee existence across stores. Validate references in application code. Commit SQL first and handle secondary failures separately. No distributed transactions or rollback of successful bookings for notification failures.
 
-Never enable automatic schema synchronization in production.
-
-## MongoDB: mawed_nosql
-
-Three planned collections:
-
-- **user_preferences** — `userId`, `theme`, `language`, `emailNotifications`, `updatedAt`
-
-- **notifications** — `userId`, `type`, `title`, `message`, `data`, `isRead`, `createdAt`
-
-- **activity_logs** — `userId`, `action`, `entityType`, `entityId`, `metadata`, `createdAt`
-
-PostgreSQL is the source of truth for business data.
-
-MongoDB supports document-oriented auxiliary functionality.
-
-Do not duplicate complete relational business entities across databases.
-
-Do not introduce distributed transactions.
-
-Failure of a secondary notification operation must not invalidate an already committed business transaction.
+See [setup and maintenance](../README.md) for migrations, explicit index creation, seed and isolated tests.

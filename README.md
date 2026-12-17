@@ -26,6 +26,32 @@ docker compose --env-file backend/.env ps
 
 Wait for both databases to accept connections. Only loopback ports 5433 and 27018 are published. Compose uses development admin accounts and persistent volumes. Passwords initialize on first use and editing the file does not rotate existing credentials. Stop with `docker compose --env-file backend/.env down` to retain the volumes. For existing development servers skip Compose and set POSTGRES_URL and MONGO_URL with database names and appropriate credentials.
 
+From the backend directory initialize storage once the containers are ready.
+
+```sh
+cd backend
+npm run migration:show
+npm run migration:run
+npm run mongo:indexes
+cd ..
+```
+
+TypeORM uses POSTGRES_URL. Review pending migrations before applying them. From backend, use `npm run typeorm -- migration:generate src/database/migrations/ChangeName` against an isolated database and review both directions. `npm run migration:revert` undoes the last migration and can destroy its data. Use it only on disposable databases for rehearsal. Never revert the initial migration on populated development storage. Mongo index creation uses MONGO_URL and verifies declared keys and uniqueness without dropping other indexes. Neither operation runs automatically.
+
+## Optional development data
+
+In a fresh PowerShell session from backend, set NODE_ENV and provide a password explicitly. This example prompts without echoing it.
+
+```powershell
+$env:NODE_ENV = 'development'
+$env:SEED_PASSWORD = Read-Host 'Development fixture password' -MaskInput
+try { npm run seed } finally { Remove-Item Env:SEED_PASSWORD }
+```
+
+The seed accepts the example Compose URLs on 127.0.0.1 only. It creates five fictional accounts (demo0 through demo4 at example.test), three halls and sample records. SQL uses a single transaction, separate scrypt salts and dates relative to Asia/Gaza. Stable IDs prevent duplicates. Reruns skip the existing SQL fixture group, preserve passwords and dates, and insert missing auxiliary documents. They do not repair edited SQL data. Inspect conflicts manually. Keep the seed password out of version control.
+
+## Start the applications
+
 In one terminal from the root run the backend.
 
 ```sh
@@ -34,7 +60,7 @@ npm run build
 npm start
 ```
 
-Use `npm run start:dev` instead for watch mode. PORT defaults to 3000. CORS_ORIGINS must list exact comma-separated browser origins without trailing slashes. Invalid settings or failed connections after retries prevent startup. Both databases are required. No business schema is created.
+Use `npm run start:dev` instead for watch mode. PORT defaults to 3000. CORS_ORIGINS must list exact comma-separated browser origins without trailing slashes. Invalid settings or failed connections after retries prevent startup. Both databases are required. Schema changes require explicit migrations.
 
 In a second terminal from the root run Angular.
 
@@ -59,4 +85,4 @@ npm run test:e2e --prefix backend
 npm run build --prefix backend
 ```
 
-Build output goes to `frontend/dist/frontend/browser` and `backend/dist`. No lint target is configured. TypeORM CLI configuration is in `backend/src/database/data-source.ts`. Migrations and schemas belong to TASK-002.
+Build output goes to `frontend/dist/frontend/browser` and `backend/dist`. No lint target is configured. TypeORM CLI configuration is in `backend/src/database/data-source.ts`. Run `npm run test:db --prefix backend` with both Compose services running for the additional database tests. These use POSTGRES_PASSWORD and MONGO_PASSWORD from backend/.env, fixed loopback endpoints and random mawed_test_ database names. They create and remove only their own test databases. See [TASK-002](docs/tasks/TASK-002.md) and [database design](docs/DATABASE_DESIGN.md).

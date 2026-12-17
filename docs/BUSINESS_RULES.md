@@ -1,6 +1,6 @@
 # Approved business rules
 
-Planned for later tasks. No business rules are implemented in TASK-001.
+TASK-002 enforces the [database constraints](DATABASE_DESIGN.md). Workflows and authorization remain planned.
 
 ## Users and authorization
 

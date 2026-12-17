@@ -31,3 +31,9 @@ ConfigModule validates both connection URLs, the port and permitted origins. Bot
 Grow Angular core (guards, interceptors, services), shared (components, directives, pipes), layouts and features as needed. Use standalone components, signals, shared services, Reactive Forms, HttpClient and responsive CSS variables. Avoid NgRx. Features follow the [scope](PROJECT_SCOPE.md).
 
 Grow Nest common (guards, middleware, filters, pipes, decorators), config, database, integrations and feature modules as needed. Controllers own HTTP concerns. Application services own transport-independent rules and receive repository interfaces via constructor injection and runtime tokens. Repositories own persistence. Avoid circular dependencies and generic repository frameworks. Enforce authorization on the server.
+
+## Persistence providers
+
+AppModule registers six TypeORM repositories and three Mongoose models through forFeature. Definitions live in backend/src/database and are shared with the CLI and tests. Environment configuration supplies the connections. Nest dependency injection manages provider lifetimes. Feature modules can register the same definitions as needed. Future business services will use repository interfaces with injection tokens. W15 remains pending.
+
+Explicit migrations version the relational constraints. Mongoose index initialization runs separately. The [transaction protocol](DATABASE_DESIGN.md) requires a transaction-scoped EntityManager for every conflicting writer. There are no new API routes.
