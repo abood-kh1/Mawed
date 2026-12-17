@@ -57,6 +57,22 @@ p {
   --dot: #b14332;
 }
 
+a {
+  display: block;
+  width: fit-content;
+  margin: 1.75rem auto 0;
+  border-radius: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  color: #fff;
+  background: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover {
+  background: #173931;
+}
+
 button {
   color: inherit;
   font: inherit;

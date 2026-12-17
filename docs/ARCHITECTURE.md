@@ -34,6 +34,12 @@ Grow Nest common (guards, middleware, filters, pipes, decorators), config, datab
 
 ## Persistence providers
 
-AppModule registers six TypeORM repositories and three Mongoose models through forFeature. Definitions live in backend/src/database and are shared with the CLI and tests. Environment configuration supplies the connections. Nest dependency injection manages provider lifetimes. Feature modules can register the same definitions as needed. Future business services will use repository interfaces with injection tokens. W15 remains pending.
+AppModule registers six TypeORM repositories and three Mongoose models through forFeature. Definitions live in backend/src/database and are shared with the CLI and tests. Environment configuration supplies the connections. Nest dependency injection manages provider lifetimes.
 
-Explicit migrations version the relational constraints. Mongoose index initialization runs separately. The [transaction protocol](DATABASE_DESIGN.md) requires a transaction-scoped EntityManager for every conflicting writer. There are no new API routes.
+Explicit migrations version the relational constraints. Mongoose index initialization runs separately. The [transaction protocol](DATABASE_DESIGN.md) requires a transaction-scoped EntityManager for every conflicting writer.
+
+## Authentication
+
+Angular loads the login and account pages on demand. Session keeps the current user in a signal and the bearer token in memory. The router redirects signed-out visitors to login.
+
+Nest validates inputs and checks protected requests with AuthGuard. It verifies the token and loads the active user from PostgreSQL. RolesGuard checks the current role for admin operations. AuthService depends on the UserRepository abstraction, bound to PostgresUserRepository in AuthModule and replaced in isolated HTTP tests. Only the login query selects the password hash. See [API contracts](API_CONTRACTS.md).

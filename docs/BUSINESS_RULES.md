@@ -1,6 +1,6 @@
 # Approved business rules
 
-TASK-002 enforces the [database constraints](DATABASE_DESIGN.md). Workflows and authorization remain planned.
+TASK-002 enforces the [database constraints](DATABASE_DESIGN.md). [TASK-003](tasks/TASK-003.md) covers access to profiles and account management. Hall and booking rules still need application workflows.
 
 ## Users and authorization
 

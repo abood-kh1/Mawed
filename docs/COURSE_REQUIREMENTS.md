@@ -1,6 +1,6 @@
 # Mandatory course requirements
 
-These apply to the completed project. See [test evidence](tasks/TASK-002.md) for verification.
+These apply to the completed project. The tables record the [TASK-002 baseline](tasks/TASK-002.md). See [TASK-003 checks and remaining work](tasks/TASK-003.md) for the current status.
 
 ## Functional requirements
 

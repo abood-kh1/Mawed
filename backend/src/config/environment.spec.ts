@@ -1,6 +1,7 @@
 import { validateEnvironment } from './environment';
 
 const env = {
+  JWT_SECRET: '12ab'.repeat(16),
   CORS_ORIGINS: 'http://localhost:4200, https://example.org',
   POSTGRES_URL: 'postgresql://localhost/mawed_db',
   MONGO_URL: 'mongodb://localhost/mawed_nosql',
@@ -15,6 +16,7 @@ describe('environment', () => {
   });
 
   it.each([
+    ['JWT_SECRET', 'too-short'],
     ['PORT', '65536'],
     ['CORS_ORIGINS', '*'],
     ['CORS_ORIGINS', 'https://example.org/path'],

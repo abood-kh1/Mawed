@@ -19,4 +19,9 @@
   @if (state() === 'unavailable') {
     <button type="button" (click)="check()">Try again</button>
   }
+  @if (user()) {
+    <a routerLink="/account">My account</a>
+  } @else {
+    <a routerLink="/login">Sign in or register</a>
+  }
 </section>

@@ -1,10 +1,10 @@
 # Mawed · موعد
 
-Wedding hall booking course project, SDEV 3308 / MOBC 4314. TASK-001 provides a standalone Angular landing page and a NestJS health API. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/COURSE_REQUIREMENTS.md) and [verification](docs/tasks/TASK-001.md).
+Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes the Angular shell, database foundation and local authentication. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/COURSE_REQUIREMENTS.md) and [latest checks](docs/tasks/TASK-003.md).
 
 ## Prerequisites
 
-Use Node 24.x (tested with 24.14.1), npm 11 and Git. Use Docker Desktop with Linux containers and Compose or supply two reachable development databases. The Compose setup uses PostgreSQL 17 and MongoDB 8.0.
+Use Node 24.x, npm 11 and Git. Use Docker Desktop with Linux containers and Compose or supply two reachable development databases. The Compose setup uses PostgreSQL 17 and MongoDB 8.0.
 
 ## First run
 
@@ -15,7 +15,7 @@ npm ci --prefix backend
 npm ci --prefix frontend
 ```
 
-Copy `backend/.env.example` to `backend/.env` only if missing. In PowerShell use `Copy-Item backend/.env.example backend/.env` on a fresh clone. Replace both occurrences of each password placeholder with the same value, using different values for the two databases. Generate each locally with `node -p "crypto.randomBytes(24).toString('hex')"`. Keep this file private.
+Copy `backend/.env.example` to `backend/.env` only if missing. In PowerShell use `Copy-Item backend/.env.example backend/.env` on a fresh clone. Replace both occurrences of each password placeholder with the same value, using different values for the two databases. Generate each locally with `node -p "crypto.randomBytes(24).toString('hex')"`. Generate a separate JWT secret with `node -p "crypto.randomBytes(32).toString('hex')"` and put it in `JWT_SECRET` (exactly 64 hex characters). Keep this file private.
 
 From the root start the development services.
 
@@ -60,7 +60,7 @@ npm run build
 npm start
 ```
 
-Use `npm run start:dev` instead for watch mode. PORT defaults to 3000. CORS_ORIGINS must list exact comma-separated browser origins without trailing slashes. Invalid settings or failed connections after retries prevent startup. Both databases are required. Schema changes require explicit migrations.
+Use `npm run start:dev` for watch mode. The local API listens on 127.0.0.1 and PORT defaults to 3000. CORS_ORIGINS must list exact comma-separated browser origins without trailing slashes. Invalid settings or failed connections after retries prevent startup. Both databases are required. Schema changes require explicit migrations.
 
 In a second terminal from the root run Angular.
 
@@ -75,7 +75,7 @@ Angular development uses `frontend/src/environments/environment.development.ts`.
 
 ## Tests and production builds
 
-Run from the repository root. Tests use Angular HTTP testing utilities and an isolated Nest health module, so no live databases are needed. Use the browser procedure above to verify real communication.
+Run from the repository root. These tests use Angular HTTP testing utilities and isolated Nest modules with an in-memory user repository. The separate database suite below exercises the real authentication module with PostgreSQL.
 
 ```sh
 npm test --prefix frontend -- --watch=false
@@ -86,3 +86,11 @@ npm run build --prefix backend
 ```
 
 Build output goes to `frontend/dist/frontend/browser` and `backend/dist`. No lint target is configured. TypeORM CLI configuration is in `backend/src/database/data-source.ts`. Run `npm run test:db --prefix backend` with both Compose services running for the additional database tests. These use POSTGRES_PASSWORD and MONGO_PASSWORD from backend/.env, fixed loopback endpoints and random mawed_test_ database names. They create and remove only their own test databases. See [TASK-002](docs/tasks/TASK-002.md) and [database design](docs/DATABASE_DESIGN.md).
+
+## Authentication (TASK-003)
+
+Open [Sign in](http://localhost:4200/login). Register as a Customer or Hall Owner with a 12–128 character password. Sign in to edit your name and phone under My account. Clearing the phone removes it.
+
+For admin access, use `demo0@example.test` and the private password chosen when seeding fresh storage. Existing seed users retain their original password. Under My account, admins can page through users and deactivate or reactivate non-admin accounts. Public registration cannot create an admin. Keep fixture credentials private and local.
+
+Sign-in tokens expire in 30 minutes and are held in memory, so reload and sign-out clear the browser session. An inactive user is denied on every protected request. There is no token store or refresh flow. If an account is reactivated before an old token expires, that token can work again. Configure rate limiting, HTTPS and production credential provisioning before public deployment. See [API contracts](docs/API_CONTRACTS.md).

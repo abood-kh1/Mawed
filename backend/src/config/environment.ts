@@ -24,7 +24,12 @@ export function validateEnvironment(env: Record<string, unknown>) {
       throw new Error('CORS_ORIGINS requires comma-separated HTTP(S) origins without paths');
     }
   }
+  const jwtSecret = env.JWT_SECRET;
+  if (typeof jwtSecret !== 'string' || !/^[a-fA-F0-9]{64}$/.test(jwtSecret)) {
+    throw new Error('JWT_SECRET must be 32 random bytes encoded as 64 hex characters');
+  }
   return {
+    JWT_SECRET: jwtSecret,
     PORT: port,
     CORS_ORIGINS: origins,
     POSTGRES_URL: databaseUrl(env.POSTGRES_URL, 'POSTGRES_URL'),
