@@ -1,0 +1,101 @@
+<nav>
+  <a routerLink="/">Mawed home</a>
+  @if (mine) {
+    <a routerLink="/halls">Browse halls</a>
+  } @else if (user()?.role === 'OWNER') {
+    <a routerLink="/my-halls">My halls</a>
+  }
+  <a [routerLink]="user() ? '/account' : '/login'">{{ user() ? 'My account' : 'Sign in' }}</a>
+</nav>
+<header>
+  <h1>{{ mine ? 'My halls' : 'Wedding halls' }}</h1>
+  @if (mine && user()?.role === 'OWNER' && !showForm()) {
+    <button [disabled]="busy()" (click)="open(null)">Add hall</button>
+  }
+</header>
+@if (!mine) {
+  <form class="filters" [formGroup]="filters" (ngSubmit)="apply()">
+    <label>Hall name<input type="search" formControlName="search" maxlength="160" /></label>
+    <label>City<input formControlName="city" maxlength="100" /></label>
+    <label>Min. guests<input inputmode="numeric" formControlName="minCapacity" /></label>
+    <label>Min. ILS<input inputmode="decimal" formControlName="minPrice" /></label>
+    <label>Max. ILS<input inputmode="decimal" formControlName="maxPrice" /></label>
+    <label
+      >Sort by<select formControlName="sort">
+        <option value="dailyPrice">Daily price</option>
+        <option value="capacity">Capacity</option>
+      </select></label
+    >
+    <label
+      >Order<select formControlName="direction">
+        <option value="ASC">Lowest first</option>
+        <option value="DESC">Highest first</option>
+      </select></label
+    >
+    <button [disabled]="busy()">Search</button>
+    <button type="button" class="secondary" [disabled]="busy()" (click)="filters.reset(); apply()">
+      Reset
+    </button>
+  </form>
+}
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+@if (notice()) {
+  <p role="status">{{ notice() }}</p>
+}
+@if (busy()) {
+  <p role="status">Please wait…</p>
+}
+@if (mine && !user()) {
+  <a routerLink="/login">Sign in</a>
+} @else if (showForm()) {
+  <app-hall-form
+    [hall]="editing()"
+    [busy]="busy()"
+    (save)="save($event)"
+    (cancel)="showForm.set(false); error.set('')"
+  />
+} @else if (page(); as result) {
+  <div class="cards">
+    @for (h of result.items; track h.id) {
+      <article>
+        <app-hall-image [url]="h.imageUrl" />
+        <div class="body">
+          @if (mine) {
+            <small>{{ h.isActive ? 'Active' : 'Inactive' }}</small>
+          }
+          <h2>{{ h.name }}</h2>
+          <p>{{ h.city }} · {{ h.capacity }} guests</p>
+          <strong>{{ h.dailyPrice }} ILS / day</strong>
+          <footer>
+            @if (mine) {
+              <button [disabled]="busy()" (click)="open(h)">Edit</button>
+              <button class="secondary" [disabled]="busy()" (click)="toggle(h)">
+                {{ h.isActive ? 'Deactivate' : 'Reactivate' }}
+              </button>
+            } @else {
+              <a [routerLink]="['/halls', h.id]">View details →</a>
+            }
+          </footer>
+        </div>
+      </article>
+    } @empty {
+      <p>{{ mine ? 'You have no halls yet.' : 'No halls match your search.' }}</p>
+    }
+  </div>
+  @if (result.totalPages > 1) {
+    <nav aria-label="Hall pages">
+      <button [disabled]="busy() || result.page === 1" (click)="load(result.page - 1)">
+        Previous
+      </button>
+      <span>{{ result.page }} of {{ result.totalPages }}</span>
+      <button
+        [disabled]="busy() || result.page >= result.totalPages"
+        (click)="load(result.page + 1)"
+      >
+        Next
+      </button>
+    </nav>
+  }
+}

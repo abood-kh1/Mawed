@@ -19,6 +19,7 @@
   @if (state() === 'unavailable') {
     <button type="button" (click)="check()">Try again</button>
   }
+  <a routerLink="/halls">Browse halls</a>
   @if (user()) {
     <a routerLink="/account">My account</a>
   } @else {

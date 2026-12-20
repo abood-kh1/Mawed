@@ -16,6 +16,10 @@ import { Account, AccountsPage, Session } from './session';
           <button type="button" (click)="logout()">Sign out</button>
         }
       </header>
+      <nav>
+        <a routerLink="/halls">Browse halls</a>
+        @if (session.user()?.role === 'OWNER') { <a routerLink="/my-halls">My halls</a> }
+      </nav>
       <h1 id="account-title">My account</h1>
       @if (session.user(); as user) {
         <p>{{ user.email }} · {{ user.role }}</p>
