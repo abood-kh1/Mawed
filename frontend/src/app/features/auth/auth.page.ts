@@ -15,6 +15,7 @@ import { Session } from './session';
       <form [formGroup]="form" (ngSubmit)="submit()">
         @if (registering()) {
           <label>Full name <input formControlName="fullName" autocomplete="name" maxlength="150" required></label>
+          <label>Phone (optional)<input type="tel" formControlName="phone" autocomplete="tel" maxlength="30"></label>
           <label>Account type
             <select formControlName="role">
               <option value="CUSTOMER">Customer</option>
@@ -27,7 +28,8 @@ import { Session } from './session';
           <input type="password" formControlName="password" maxlength="128" required
             [attr.autocomplete]="registering() ? 'new-password' : 'current-password'">
         </label>
-        @if (registering()) { <small>Use 12 to 128 characters.</small> }
+        @if (registering()) { <small>Use 12 to 128 characters.</small>
+          <label>Confirm password<input type="password" formControlName="confirmPassword" autocomplete="new-password" maxlength="128" required></label> }
         @if (notice()) { <p role="status">{{ notice() }}</p> }
         @if (error()) { <p role="alert">{{ error() }}</p> }
         <button type="submit" [disabled]="busy()">
@@ -49,7 +51,7 @@ export class AuthPage {
   protected readonly notice = signal('');
   protected readonly error = signal('');
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    fullName: [''],
+    fullName: [''], phone: '', confirmPassword: '',
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
     password: ['', [Validators.required, Validators.maxLength(128)]],
     role: ['CUSTOMER' as 'CUSTOMER' | 'OWNER'],
@@ -59,6 +61,8 @@ export class AuthPage {
     this.registering.update(value => !value);
     this.form.controls.fullName.reset();
     this.form.controls.role.reset();
+    this.form.controls.phone.reset();
+    this.form.controls.confirmPassword.reset();
     this.form.controls.password.reset();
     this.error.set('');
     this.notice.set('');
@@ -68,7 +72,7 @@ export class AuthPage {
     if (this.busy()) return;
     this.error.set('');
     this.notice.set('');
-    const { fullName, email, password, role } = this.form.getRawValue();
+    const { fullName, email, password, role, phone, confirmPassword } = this.form.getRawValue();
     const registering = this.registering();
     if (registering && fullName.trim().length < 2) {
       this.error.set('Enter a full name of at least 2 characters.');
@@ -82,9 +86,17 @@ export class AuthPage {
       this.error.set(registering ? 'Enter a password of 12 to 128 characters.' : 'Enter your password.');
       return;
     }
+    if (registering && password !== confirmPassword) {
+      this.error.set('Passwords do not match.');
+      return;
+    }
+    if (registering && phone.trim() && !/^(?=.*\p{Nd})\+?[\p{Nd} ()-]+$/u.test(phone.trim())) {
+      this.error.set('Enter a valid phone number or leave it blank.');
+      return;
+    }
     this.busy.set(true);
     const result: Observable<unknown> = registering
-      ? this.session.register(fullName.trim(), email, password, role)
+      ? this.session.register(fullName.trim(), email, password, role, phone.trim() || undefined)
       : this.session.login(email, password);
     result.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false))).subscribe({
       next: () => {
@@ -97,7 +109,8 @@ export class AuthPage {
         }
       },
       error: err => {
-        if (err.status === 409) this.error.set('An account already uses this email.');
+        if (err.status === 429) this.error.set('Too many attempts. Try again in a minute.');
+        else if (err.status === 409) this.error.set('An account already uses this email.');
         else if (err.status === 401) this.error.set('Invalid email or password.');
         else if (err.status === 400) this.error.set('Check your details and try again.');
         else this.error.set('Could not connect. Try again shortly.');

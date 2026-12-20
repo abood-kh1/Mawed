@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { catchError, Observable, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -24,20 +24,21 @@ export class Session {
   private readonly http = inject(HttpClient);
   private readonly account = signal<Account | null>(null);
   readonly user = this.account.asReadonly();
-  private token: string | null = null;
+  private bearer: string | null = null;
+  get token() { return this.bearer; }
 
   login(email: string, password: string) {
     return this.http.post<{ user: Account; accessToken: string }>(
       environment.apiBaseUrl + '/auth/login', { email, password },
     ).pipe(tap(result => {
-      this.token = result.accessToken;
+      this.bearer = result.accessToken;
       this.account.set(result.user);
     }));
   }
 
-  register(fullName: string, email: string, password: string, role: 'CUSTOMER' | 'OWNER') {
+  register(fullName: string, email: string, password: string, role: 'CUSTOMER' | 'OWNER', phone?: string) {
     return this.http.post<Account>(environment.apiBaseUrl + '/auth/register', {
-      fullName, email, password, role,
+      fullName, email, password, role, phone,
     });
   }
 
@@ -55,8 +56,10 @@ export class Session {
     }));
   }
 
-  accounts(page: number) {
-    return this.protected<AccountsPage>('GET', '/users?page=' + page + '&limit=5');
+  accounts(page: number, filters: Record<string,string> = {}) {
+    const query = new URLSearchParams({page:String(page), limit:'5'});
+    for (const [key,value] of Object.entries(filters)) if (value.trim()) query.set(key,value.trim());
+    return this.protected<AccountsPage>('GET', '/users?' + query);
   }
 
   setStatus(id: string, isActive: boolean) {
@@ -64,19 +67,31 @@ export class Session {
   }
 
   logout() {
-    this.token = null;
+    this.bearer = null;
     this.account.set(null);
   }
 
   private protected<T>(method: 'GET' | 'PATCH', path: string, body?: unknown): Observable<T> {
     const token = this.token;
     if (!token) return throwError(() => new HttpErrorResponse({ status: 401 }));
-    return this.http.request<T>(method, environment.apiBaseUrl + path, {
-      body,
-      headers: new HttpHeaders({ Authorization: 'Bearer ' + token }),
-    }).pipe(catchError(error => {
-      if (token === this.token && error instanceof HttpErrorResponse && error.status === 401) this.logout();
-      return throwError(() => error);
-    }));
+    return this.http.request<T>(method, environment.apiBaseUrl + path, { body });
   }
 }
+
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const api = new URL(environment.apiBaseUrl, location.origin);
+  const url = new URL(request.url, location.origin);
+  const users = api.pathname + '/users';
+  if (url.origin !== api.origin || !(url.pathname === api.pathname + '/auth/me' ||
+    url.pathname === users || url.pathname.startsWith(users + '/'))) return next(request);
+
+  const session = inject(Session);
+  const token = session.token;
+  if (!token) return next(request);
+  return next(request.clone({ setHeaders: { Authorization: 'Bearer ' + token } })).pipe(
+    catchError(error => {
+      if (error instanceof HttpErrorResponse && error.status === 401 && token === session.token) session.logout();
+      return throwError(() => error);
+    }),
+  );
+};

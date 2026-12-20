@@ -35,30 +35,48 @@ import { Account, AccountsPage, Session } from './session';
       @if (error()) { <p role="alert">{{ error() }}</p> }
       @if (session.user()?.role === 'ADMIN') {
         <h2>Manage accounts</h2>
-        <button type="button" [disabled]="adminBusy()" (click)="load(page()?.page ?? 1)">Reload account list</button>
+        <form class="filters" [formGroup]="filters" (ngSubmit)="apply()">
+          <label>Search name or email<input type="search" formControlName="search" maxlength="150"></label>
+          <label>Role<select formControlName="role"><option value="">All roles</option>
+            <option>CUSTOMER</option><option>OWNER</option><option>ADMIN</option></select></label>
+          <label>Status<select formControlName="status"><option value="">All statuses</option>
+            <option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+          <label>Sort by<select formControlName="sort"><option value="">Created</option>
+            <option value="fullName">Name</option><option value="email">Email</option></select></label>
+          <label>Order<select formControlName="direction"><option value="">Descending</option>
+            <option value="ASC">Ascending</option></select></label>
+          <button type="submit" [disabled]="adminBusy()">Apply filters</button>
+          <button type="button" [disabled]="adminBusy()" (click)="filters.reset(); apply()">Reset</button>
+        </form>
+        @if (adminBusy()) { <p role="status">Loading accounts…</p> }
         @if (page(); as list) {
-          <ul aria-label="User accounts">
+          @if (list.items.length) {
+          <table aria-label="User accounts">
+            <thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
             @for (account of list.items; track account.id) {
-              <li>
-                <div>
-                  <strong>{{ account.fullName }}</strong>
-                  <div>{{ account.email }}</div>
-                  <small>{{ account.role }} · {{ account.isActive ? 'Active' : 'Inactive' }}</small>
-                </div>
+              <tr>
+                <td><strong>{{ account.fullName }}</strong><div>{{ account.email }}</div></td>
+                <td>{{ account.role }}</td>
+                <td>{{ account.isActive ? 'Active' : 'Inactive' }}</td>
+                <td>
                 @if (account.role !== 'ADMIN') {
                   <button type="button" [disabled]="adminBusy()" (click)="toggle(account)"
                     [attr.aria-label]="(account.isActive ? 'Deactivate ' : 'Reactivate ') + account.email">
                     {{ account.isActive ? 'Deactivate' : 'Reactivate' }}
                   </button>
                 }
-              </li>
-            } @empty { <li>No accounts.</li> }
-          </ul>
+                </td>
+              </tr>
+            }
+            </tbody>
+          </table>
           <nav aria-label="Account pages">
             <button type="button" [disabled]="adminBusy() || list.page <= 1" (click)="load(list.page - 1)">Previous</button>
-            <span>{{ list.page }} of {{ list.totalPages }} · {{ list.total }} users</span>
+            <span>{{ list.page }} of {{ list.totalPages }} · {{ list.total }} {{ list.total === 1 ? 'user' : 'users' }}</span>
             <button type="button" [disabled]="adminBusy() || list.page >= list.totalPages" (click)="load(list.page + 1)">Next</button>
           </nav>
+          } @else { <p role="status">No accounts match these filters.</p> }
         }
       }
     </section>
@@ -69,6 +87,17 @@ export class AccountPage implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly form = inject(FormBuilder).nonNullable.group({ fullName: '', phone: '' });
+  protected readonly filters = inject(FormBuilder).nonNullable.group({
+    search: '', role: '', status: '', sort: '', direction: '',
+  });
+  private applied: Record<string,string> = {};
+
+  protected apply() {
+    if (this.adminBusy()) return;
+    this.applied = this.filters.getRawValue();
+    this.load(1);
+  }
+
   protected readonly page = signal<AccountsPage | null>(null);
   protected readonly busy = signal(false);
   protected readonly adminBusy = signal(false);
@@ -129,7 +158,8 @@ export class AccountPage implements OnInit {
     this.error.set('');
     this.notice.set('');
     this.adminBusy.set(true);
-    this.session.accounts(page).pipe(takeUntilDestroyed(this.destroyRef),
+    this.page.set(null);
+    this.session.accounts(page, this.applied).pipe(takeUntilDestroyed(this.destroyRef),
       finalize(() => this.adminBusy.set(false))).subscribe({
       next: result => this.page.set(result), error: err => this.showError(err),
     });
@@ -140,13 +170,16 @@ export class AccountPage implements OnInit {
     this.error.set('');
     this.notice.set('');
     this.adminBusy.set(true);
-    this.session.setStatus(account.id, !account.isActive).pipe(takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.adminBusy.set(false))).subscribe({
+    this.session.setStatus(account.id, !account.isActive).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: updated => {
-        this.updateRow(updated);
+        this.adminBusy.set(false);
+        if (this.applied['status']) {
+          const list = this.page();
+          this.load(list && list.items.length === 1 ? Math.max(1,list.page-1) : list?.page ?? 1);
+        } else this.updateRow(updated);
         this.notice.set('Account status updated.');
       },
-      error: err => this.showError(err),
+      error: err => { this.adminBusy.set(false); this.showError(err); },
     });
   }
 

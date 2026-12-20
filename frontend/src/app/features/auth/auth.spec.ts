@@ -1,11 +1,11 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../../../environments/environment';
 import { routes } from '../../app.routes';
-import { Account, Session } from './session';
+import { Account, Session, authInterceptor } from './session';
 
 describe('Account pages', () => {
   const api = environment.apiBaseUrl;
@@ -19,7 +19,7 @@ describe('Account pages', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
     harness = await RouterTestingHarness.create();
@@ -65,6 +65,9 @@ describe('Account pages', () => {
     http.expectNone(api + '/auth/register');
     fill('password', 'long enough for the test');
     click('Register');
+    expect(page().textContent).toContain('Passwords do not match');
+    fill('confirmPassword', 'long enough for the test');
+    click('Register');
     const signup = http.expectOne({ method: 'POST', url: api + '/auth/register' });
     expect(signup.request.body).toMatchObject({ fullName: owner.fullName, role: 'OWNER' });
     signup.flush(owner, { status: 201, statusText: 'Created' });
@@ -98,13 +101,28 @@ describe('Account pages', () => {
     expect(page().querySelector('form')).toBeNull();
   });
 
+  it('applies filters from page one and shows empty results', async () => {
+    await openAccount(admin);
+    http.expectOne(api + '/users?page=1&limit=5').flush({ items: [], page:1,total:0,totalPages:0 });
+    harness.detectChanges();
+    fill('search','Hall Owner');
+    fill('status','inactive');
+    fill('sort','email');
+    click('Apply filters');
+    expect(page().textContent).toContain('Loading accounts');
+    http.expectOne(api + '/users?page=1&limit=5&search=Hall+Owner&status=inactive&sort=email')
+      .flush({ items: [], page:1,total:0,totalPages:0 });
+    harness.detectChanges();
+    expect(page().textContent).toContain('No accounts match');
+  });
+
   it('shows a paged list to admins and only offers status changes for non-admins', async () => {
     await openAccount(admin);
     http.expectOne(api + '/users?page=1&limit=5').flush({
       items: [admin, owner], page: 1, total: 6, totalPages: 2,
     });
     harness.detectChanges();
-    expect(page().querySelectorAll('li button').length).toBe(1);
+    expect(page().querySelectorAll('tbody button').length).toBe(1);
     click('Deactivate');
     const patch = http.expectOne({ method: 'PATCH', url: api + '/users/owner/status' });
     expect(patch.request.body).toEqual({ isActive: false });
@@ -114,7 +132,7 @@ describe('Account pages', () => {
     click('Next');
     http.expectOne(api + '/users?page=2&limit=5').flush(null, { status: 403, statusText: 'Forbidden' });
     harness.detectChanges();
-    expect(page().querySelector('ul')).toBeNull();
+    expect(page().querySelector('table')).toBeNull();
     expect(page().textContent).toContain('permission');
   });
 });

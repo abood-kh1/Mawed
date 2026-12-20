@@ -1,8 +1,8 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
-import { Account, Session } from './session';
+import { Account, Session, authInterceptor } from './session';
 
 describe('Auth session', () => {
   const base = environment.apiBaseUrl;
@@ -11,7 +11,7 @@ describe('Auth session', () => {
     phone: null, role: 'OWNER', isActive: true,
   };
   function setup() {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()] });
     const session = TestBed.inject(Session);
     const http = TestBed.inject(HttpTestingController);
     const login = () => {
@@ -36,6 +36,18 @@ describe('Auth session', () => {
     expect(session.user()).toBeNull();
     session.refresh().subscribe({ error: err => expect(err.status).toBe(401) });
     http.expectNone(base + '/auth/me');
+  });
+
+  it('keeps the token off other origins and public endpoints', () => {
+    const {login,http,session}=setup();
+    login();
+    for(const url of ['https://example.org/api/users',base+'/health',base+'/users-extra']){
+      TestBed.inject(HttpClient).get(url).subscribe({error:()=>{}});
+      const req=http.expectOne(url);
+      expect(req.request.headers.has('Authorization')).toBe(false);
+      req.flush(null,{status:401,statusText:'Unauthorized'});
+    }
+    expect(session.user()).toEqual(user);
   });
 
   it('clears the session when the server denies an existing token', () => {
