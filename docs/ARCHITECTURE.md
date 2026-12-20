@@ -43,3 +43,11 @@ Explicit migrations version the relational constraints. Mongoose index initializ
 Angular loads the login and account pages on demand. Session keeps the current user in a signal and the bearer token in memory. The router redirects signed-out visitors to login.
 
 Nest validates inputs and checks protected requests with AuthGuard. It verifies the token and loads the active user from PostgreSQL. RolesGuard checks the current role for admin operations. AuthService depends on the UserRepository abstraction, bound to PostgresUserRepository in AuthModule and replaced in isolated HTTP tests. Only the login query selects the password hash. See [API contracts](API_CONTRACTS.md).
+
+### Following an account request
+
+- W02, W03, W06–W09. Angular routes load AuthPage and AccountPage. Reactive Forms capture input, component signals track busy and error states, and Session shares the signed-in user. The browser checks confirmation before registration.
+- W04, W10, W16, W19. authInterceptor adds the bearer only for the configured API origin and protected paths. A 401 clears the matching session. Sign-out clears browser memory. RequestLoggerMiddleware omits query strings, headers and bodies. The global ValidationPipe rejects extra properties. Nest maps HTTP exceptions to status and message.
+- W12–W15. ConfigModule validates HOST, PORT, allowed origins, signing secret and database URLs. AuthModule binds the UserRepository symbol to PostgresUserRepository. Nest injects that interface into AuthService and AuthGuard. Tests substitute FixtureUsers. The repository handles SQL and the service maps safe account views.
+- AuthGuard checks HS256, issuer, audience, subject, expiry and account version. RolesGuard reads current PostgreSQL permissions. The admin status update changes the flag and version together. LoginLimitGuard counts requests by peer IP in one process. Its counter resets each minute or on restart.
+- W17–W18. Jest and Supertest cover guards and DTOs. Disposable databases exercise storage. Angular TestBed covers forms and sessions. See the latest task report for Chrome workflows.

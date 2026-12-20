@@ -1,6 +1,6 @@
 # Mawed · موعد
 
-Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes the Angular shell, database foundation and local authentication. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/COURSE_REQUIREMENTS.md) and [latest checks](docs/tasks/TASK-003.md).
+Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes the Angular shell, database foundation and local authentication. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/COURSE_REQUIREMENTS.md) and [latest checks](docs/tasks/TASK-003R.md).
 
 ## Prerequisites
 
@@ -60,7 +60,7 @@ npm run build
 npm start
 ```
 
-Use `npm run start:dev` for watch mode. The local API listens on 127.0.0.1 and PORT defaults to 3000. CORS_ORIGINS must list exact comma-separated browser origins without trailing slashes. Invalid settings or failed connections after retries prevent startup. Both databases are required. Schema changes require explicit migrations.
+Use `npm run start:dev` for watch mode. The API defaults to HOST=127.0.0.1 (set an explicit bind IP for other environments) and PORT defaults to 3000. CORS_ORIGINS must list exact comma-separated browser origins without trailing slashes. Invalid settings or failed connections after retries prevent startup. Both databases are required. Schema changes require explicit migrations.
 
 In a second terminal from the root run Angular.
 
@@ -87,10 +87,12 @@ npm run build --prefix backend
 
 Build output goes to `frontend/dist/frontend/browser` and `backend/dist`. No lint target is configured. TypeORM CLI configuration is in `backend/src/database/data-source.ts`. Run `npm run test:db --prefix backend` with both Compose services running for the additional database tests. These use POSTGRES_PASSWORD and MONGO_PASSWORD from backend/.env, fixed loopback endpoints and random mawed_test_ database names. They create and remove only their own test databases. See [TASK-002](docs/tasks/TASK-002.md) and [database design](docs/DATABASE_DESIGN.md).
 
-## Authentication (TASK-003)
+## Authentication (TASK-003R)
 
-Open [Sign in](http://localhost:4200/login). Register as a Customer or Hall Owner with a 12–128 character password. Sign in to edit your name and phone under My account. Clearing the phone removes it.
+Upgrading from TASK-002 or TASK-003 requires a private JWT_SECRET and `npm run migration:run` from backend before starting Nest. The new migration adds users.token_version. Sign in again after upgrading.
 
-For admin access, use `demo0@example.test` and the private password chosen when seeding fresh storage. Existing seed users retain their original password. Under My account, admins can page through users and deactivate or reactivate non-admin accounts. Public registration cannot create an admin. Keep fixture credentials private and local.
+Open [Sign in](http://localhost:4200/login). Register as a Customer or Hall Owner with a 12–128 character password and matching confirmation. Phone is optional. Sign in to edit your name and phone under My account. Clearing the phone removes it.
 
-Sign-in tokens expire in 30 minutes and are held in memory, so reload and sign-out clear the browser session. An inactive user is denied on every protected request. There is no token store or refresh flow. If an account is reactivated before an old token expires, that token can work again. Configure rate limiting, HTTPS and production credential provisioning before public deployment. See [API contracts](docs/API_CONTRACTS.md).
+For admin access, use `demo0@example.test` and the private password chosen when seeding fresh storage. Existing seed users retain their original password. Under My account, admins can search names and emails, filter by role and status, sort, page through users and deactivate or reactivate non-admin accounts. Public registration cannot create an admin. Keep fixture credentials private and local.
+
+Sign-in tokens expire in 30 minutes and are held in memory, so reload and sign-out clear the browser session. An inactive user is denied on every protected request. There is no token store or refresh flow. Changing account status invalidates earlier tokens permanently. Each API process accepts ten login attempts per IP per fixed minute window. Review proxy configuration, HTTPS and production credentials before deployment. See [API contracts](docs/API_CONTRACTS.md).
