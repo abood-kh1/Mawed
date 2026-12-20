@@ -75,6 +75,8 @@ beforeAll(async () => {
   await db.initialize();
   await db.runMigrations();
   await db.undoLastMigration();
+  expect(await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='users' AND column_name='token_version'")).toEqual([]);
+  await db.undoLastMigration();
   expect(
     await db.query(
       "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> 'migrations'",

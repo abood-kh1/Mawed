@@ -1,0 +1,73 @@
+:host {
+  display: block;
+  width: min(32rem, calc(100vw - 2.5rem));
+}
+
+section {
+  background: #fffcf6;
+  padding: clamp(1rem, 5vw, 2rem);
+  border-radius: 1rem;
+  border: 1px solid #d8c7a8;
+  overflow-wrap: anywhere;
+}
+
+.home, header, nav, li {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+header, nav, li {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+a { color: var(--ink); }
+.home { width: fit-content; font-size: .95rem; text-underline-offset: .2rem; }
+h1, h2 { font: normal 2.25rem/1.15 Georgia, serif; margin: 1.25rem 0; }
+h2 { font-size: 1.65rem; border-top: 1px solid #d8c7a8; padding-top: 1.5rem; }
+form, label { display: grid; gap: .4rem; min-width: 0; }
+form { gap: 1rem; }
+label { font-weight: 600; }
+small { color: #4d5b52; }
+
+input, select, button {
+  font: inherit;
+  font-weight: normal;
+  min-width: 0;
+  padding: .7rem .85rem;
+  border-radius: .5rem;
+  border: 1px solid #788c81;
+  background: #fff;
+  color: var(--ink);
+}
+
+button { font-weight: 600; background: transparent; cursor: pointer; }
+button:hover:not(:disabled) { background: #f0e7d7; }
+button[type="submit"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+button[type="submit"]:hover:not(:disabled) { background: #173931; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+[role="alert"] { color: #922222; }
+[role="status"] { font-weight: 600; }
+form p { margin: 0; }
+nav { font-size: .9rem; }
+
+@media (max-width: 25rem) {
+  nav span { order: -1; width: 100%; text-align: center; }
+  nav button { flex: 1; }
+}
+
+
+:host:has(.filters) { width: min(58rem, calc(100vw - 2.5rem)); }
+.filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); align-items: end; }
+.filters label:first-child { grid-column: 1 / -1; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; text-align: left; }
+td, th { padding: .65rem .35rem; border-bottom: 1px solid #d8c7a8; }
+td:first-child { max-width: 18rem; }
+@media (max-width: 44rem) {
+  table, tbody, tr, td { display: block; }
+  thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  tr { border-bottom: 1px solid #d8c7a8; padding: .75rem 0; }
+  td { border: none; padding: .2rem 0; }
+}

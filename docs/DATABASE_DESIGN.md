@@ -20,6 +20,7 @@ erDiagram
         varchar full_name
         varchar email UK
         varchar password_hash
+        int token_version
         varchar phone
         user_role role
         boolean is_active
@@ -85,6 +86,8 @@ erDiagram
         timestamptz created_at
     }
 ```
+
+The TokenVersion1797700000000 migration adds users.token_version with default 0. The status update increments it atomically on a change. Use the repository for account state changes. Direct SQL updates bypass this logic.
 
 ## SQL guarantees
 

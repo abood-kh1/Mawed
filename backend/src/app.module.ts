@@ -7,6 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware';
 import { validateEnvironment } from './config/environment';
 import { postgresOptions } from './database/postgres';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 
 @Module({
@@ -31,6 +32,7 @@ import { HealthModule } from './modules/health/health.module';
     TypeOrmModule.forFeature(entities),
     MongooseModule.forFeature(models),
     HealthModule,
+    AuthModule,
   ],
 })
 export class AppModule implements NestModule {

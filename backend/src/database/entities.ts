@@ -25,6 +25,7 @@ abstract class Editable extends Created {
 @Entity('users')
 @Check('ck_email', "email = lower(btrim(email)) AND email <> ''")
 export class User extends Editable {
+  @Column({ name: 'token_version', type: 'integer', default: 0 }) tokenVersion = 0;
   @Column({ name: 'full_name', length: 150 }) fullName!: string;
   @Column({
     length: 254,
@@ -38,7 +39,7 @@ export class User extends Editable {
     'CUSTOMER' | 'OWNER' | 'ADMIN';
   @Column({ name: 'is_active', default: true }) isActive!: boolean;
   toJSON() {
-    const { passwordHash, ...safe } = this;
+    const { passwordHash, tokenVersion, ...safe } = this;
     return safe;
   }
 }
