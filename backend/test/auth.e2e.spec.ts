@@ -1,3 +1,4 @@
+import { LoginLimitGuard } from '../src/modules/auth/login-limit.guard';
 import { INestApplication } from '@nestjs/common';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
@@ -8,7 +9,7 @@ import { User } from '../src/database/entities';
 import { AuthController, UsersController } from '../src/modules/auth/auth.controller';
 import { AuthGuard, RolesGuard } from '../src/modules/auth/auth.guard';
 import { AuthService, TOKEN_AUDIENCE, TOKEN_ISSUER, TOKEN_TTL_SECONDS } from '../src/modules/auth/auth.service';
-import { ProfileDto, RegisterDto } from '../src/modules/auth/dto';
+import { ListUsersDto, ProfileDto, RegisterDto } from '../src/modules/auth/dto';
 import { PasswordService } from '../src/modules/auth/passwords';
 import { EmailTakenError, UserRepository } from '../src/modules/auth/users.repository';
 
@@ -33,7 +34,7 @@ class FixtureUsers implements UserRepository {
     this.rows.set(u.id, u);
     return u;
   }
-  async list(page: number, limit: number): Promise<[User[], number]> {
+  async list({page, limit}: ListUsersDto): Promise<[User[], number]> {
     return [[...this.rows.values()].slice((page - 1) * limit, page * limit), this.rows.size];
   }
   async updateProfile(id: string, input: ProfileDto) {
@@ -42,7 +43,7 @@ class FixtureUsers implements UserRepository {
   }
   async updateStatus(id: string, active: boolean) {
     const u = await this.findById(id);
-    return !u || u.role === 'ADMIN' ? null : Object.assign(u, { isActive: active });
+    return !u || u.role === 'ADMIN' ? null : Object.assign(u, { isActive: active, tokenVersion: u.tokenVersion + 1 });
   }
 }
 
@@ -58,7 +59,7 @@ let admin: User;
 let customer: User;
 let owner: User;
 let hash: string;
-const auth = (u: User) => 'Bearer ' + jwt.sign({}, { subject: u.id });
+const auth = (u: User) => 'Bearer ' + jwt.sign({ version: u.tokenVersion }, { subject: u.id });
 const http = () => request(app.getHttpServer());
 
 beforeAll(async () => {
@@ -137,10 +138,10 @@ it('rejects missing, invalid, expired and wrong-context tokens', async () => {
   await http().get('/api/auth/me').expect(401);
   for (const token of [
     'invalid',
-    jwt.sign({}, { subject: customer.id, expiresIn: -10 }),
-    jwt.sign({}, { subject: customer.id, audience: 'unrelated-app' }),
-    jwt.sign({}, { subject: customer.id, issuer: 'another-issuer' }),
-    jwt.sign({}, { subject: customer.id, secret: randomBytes(32) }),
+    jwt.sign({ version: customer.tokenVersion }, { subject: customer.id, expiresIn: -10 }),
+    jwt.sign({ version: customer.tokenVersion }, { subject: customer.id, audience: 'unrelated-app' }),
+    jwt.sign({ version: customer.tokenVersion }, { subject: customer.id, issuer: 'another-issuer' }),
+    jwt.sign({ version: customer.tokenVersion }, { subject: customer.id, secret: randomBytes(32) }),
     jwt.sign({}, { subject: 'invalid-id' }),
     jwt.sign({}, { subject: randomUUID() }),
   ]) {
@@ -173,7 +174,7 @@ it('requires sign-in for all user routes and ignores roles claimed in a token', 
   await http().get('/api/users/' + owner.id).expect(401);
   await http().patch('/api/users/' + owner.id + '/status').send({ isActive: false }).expect(401);
   await http().patch('/api/users/me').send({ fullName: 'Changed' }).expect(401);
-  const token = jwt.sign({ role: 'ADMIN' }, { subject: customer.id });
+  const token = jwt.sign({ role: 'ADMIN', version: customer.tokenVersion }, { subject: customer.id });
   await http().get('/api/users').set('Authorization', 'Bearer ' + token).expect(403);
 });
 
@@ -214,5 +215,22 @@ it('deactivation denies the existing token while inactive and cannot disable an 
   expect(owner.fullName).toBe(fixture.name);
   await http().patch('/api/users/' + owner.id + '/status').set('Authorization', adminToken)
     .send({ isActive: true }).expect(200);
+  await http().get('/api/auth/me').set('Authorization', oldToken).expect(401);
   await http().post('/api/auth/login').send({ email: owner.email, password: fixture.password }).expect(200);
+});
+
+it('validates admin filters and ordering', async () => {
+  for (const query of ['role=ALL','status=yes','sort=passwordHash','direction=up','search=%20','other=x']) {
+    await http().get('/api/users?' + query).set('Authorization', auth(admin)).expect(400);
+  }
+});
+
+it('limits login attempts per IP and resets the window', async () => {
+  const guard = new LoginLimitGuard();
+  const context = (ip: string) => ({switchToHttp:()=>({getRequest:()=>({ip})})}) as unknown as import('@nestjs/common').ExecutionContext;
+  for(let i=0;i<10;i++) expect(guard.canActivate(context('local'))).toBe(true);
+  expect(()=>guard.canActivate(context('local'))).toThrow('Too many');
+  expect(guard.canActivate(context('other'))).toBe(true);
+  const now = jest.spyOn(Date,'now').mockReturnValue(Date.now()+61000);
+  try { expect(guard.canActivate(context('local'))).toBe(true); } finally { now.mockRestore(); }
 });

@@ -1,5 +1,5 @@
 import {
-  CanActivate, createParamDecorator, ExecutionContext, Injectable, SetMetadata, UnauthorizedException,
+  CanActivate, createParamDecorator, ExecutionContext, Inject, Injectable, SetMetadata, UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
@@ -18,24 +18,26 @@ export const Roles = (...values: User['role'][]) => SetMetadata(rolesKey, values
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private readonly jwt: JwtService, private readonly users: UserRepository) {}
+  constructor(private readonly jwt: JwtService, @Inject(UserRepository) private readonly users: UserRepository) {}
 
   async canActivate(ctx: ExecutionContext) {
     const req = ctx.switchToHttp().getRequest<AuthRequest>();
     const match = /^Bearer ([A-Za-z0-9_.-]{1,2048})$/i.exec(req.headers.authorization ?? '');
     if (!match) throw new UnauthorizedException();
     let subject: string;
+    let version: number | undefined;
     try {
-      const token = await this.jwt.verifyAsync<{ sub?: string; exp?: number }>(match[1], {
+      const token = await this.jwt.verifyAsync<{ sub?: string; exp?: number; version?: number }>(match[1], {
         algorithms: ['HS256'], issuer: TOKEN_ISSUER, audience: TOKEN_AUDIENCE,
       });
       if (!token.sub || !isUUID(token.sub) || !Number.isInteger(token.exp)) throw new Error();
       subject = token.sub;
+      version = token.version;
     } catch {
       throw new UnauthorizedException();
     }
     const user = await this.users.findById(subject);
-    if (!user?.isActive) throw new UnauthorizedException();
+    if (!user?.isActive || user.tokenVersion !== version) throw new UnauthorizedException();
     req.user = user;
     return true;
   }

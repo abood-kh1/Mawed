@@ -1,10 +1,10 @@
 import {
-  BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException,
+  BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { User } from '../../database/entities';
-import { LoginDto, ProfileDto, RegisterDto, SessionDto, UserDto, UsersPageDto } from './dto';
+import { ListUsersDto, LoginDto, ProfileDto, RegisterDto, SessionDto, UserDto, UsersPageDto } from './dto';
 import { PasswordService } from './passwords';
 import { EmailTakenError, UserRepository } from './users.repository';
 
@@ -20,7 +20,7 @@ export function userView(user: User): UserDto {
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly users: UserRepository,
+    @Inject(UserRepository) private readonly users: UserRepository,
     private readonly passwords: PasswordService,
     private readonly jwt: JwtService,
   ) {}
@@ -30,7 +30,7 @@ export class AuthService {
     if (role !== 'CUSTOMER' && role !== 'OWNER') throw new ForbiddenException();
     const passwordHash = await this.passwords.hash(password);
     try {
-      const user = await this.users.create({ fullName, email, role, passwordHash });
+      const user = await this.users.create({ fullName, email, role, phone: input.phone, passwordHash });
       return userView(user);
     } catch (err) {
       if (err instanceof EmailTakenError) {
@@ -44,7 +44,7 @@ export class AuthService {
     const user = await this.users.findForLogin(email);
     const valid = await this.passwords.verify(password, user?.passwordHash);
     if (!valid || !user?.isActive) throw new UnauthorizedException('Invalid email or password');
-    const accessToken = await this.jwt.signAsync({}, { subject: user.id });
+    const accessToken = await this.jwt.signAsync({ version: user.tokenVersion }, { subject: user.id });
     return { accessToken, tokenType: 'Bearer', expiresIn: TOKEN_TTL_SECONDS, user: userView(user) };
   }
 
@@ -60,8 +60,9 @@ export class AuthService {
     return userView(user);
   }
 
-  async list(page: number, limit: number): Promise<UsersPageDto> {
-    const [rows, total] = await this.users.list(page, limit);
+  async list(filters: ListUsersDto): Promise<UsersPageDto> {
+    const { page, limit } = filters;
+    const [rows, total] = await this.users.list(filters);
     return { items: rows.map(userView), page, limit, total, totalPages: Math.ceil(total / limit) };
   }
 

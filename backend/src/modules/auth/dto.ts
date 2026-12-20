@@ -21,6 +21,11 @@ export class LoginDto extends EmailDto {
 }
 
 export class RegisterDto extends EmailDto {
+  @ApiPropertyOptional({ maxLength: 30 })
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(30)
+  @Matches(phonePattern, { message: 'Enter a valid phone number' })
+  phone?: string;
+
   @ApiProperty({ minLength: 2, maxLength: 150 })
   @Transform(trim) @IsString() @Length(2, 150) @Matches(namePattern) fullName!: string;
 
@@ -49,6 +54,22 @@ export class StatusDto {
 }
 
 export class ListUsersDto {
+  @ApiPropertyOptional({ maxLength: 150 })
+  @IsOptional() @Transform(trim) @IsString() @Length(1,150) @Matches(namePattern)
+  search?: string;
+
+  @ApiPropertyOptional({ enum: ['OWNER','ADMIN','CUSTOMER'] })
+  @IsOptional() @IsIn(['OWNER','ADMIN','CUSTOMER']) role?: User['role'];
+
+  @ApiPropertyOptional({ enum: ['active','inactive'] })
+  @IsOptional() @IsIn(['active','inactive']) status?: 'active' | 'inactive';
+
+  @ApiPropertyOptional({ enum: ['createdAt','fullName','email'] })
+  @IsIn(['createdAt','fullName','email']) sort: 'createdAt'|'fullName'|'email' = 'createdAt';
+
+  @ApiPropertyOptional({ enum: ['ASC','DESC'] })
+  @IsIn(['ASC','DESC']) direction: 'ASC'|'DESC' = 'DESC';
+
   @ApiPropertyOptional({ default: 1, minimum: 1, maximum: 100000 })
   @Type(() => Number) @IsInt() @Min(1) @Max(100000) page = 1;
 

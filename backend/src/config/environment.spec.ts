@@ -18,6 +18,7 @@ describe('environment', () => {
   it.each([
     ['JWT_SECRET', 'too-short'],
     ['PORT', '65536'],
+    ['HOST', 'invalid'],
     ['CORS_ORIGINS', '*'],
     ['CORS_ORIGINS', 'https://example.org/path'],
     ['POSTGRES_URL', 'mongodb://localhost/db'],

@@ -8,6 +8,7 @@ import { DataSource } from 'typeorm';
 import { configureHttp } from '../src/config/http';
 import { User } from '../src/database/entities';
 import { postgresOptions } from '../src/database/postgres';
+import { ListUsersDto } from '../src/modules/auth/dto';
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { PasswordService } from '../src/modules/auth/passwords';
 import { EmailTakenError, PostgresUserRepository } from '../src/modules/auth/users.repository';
@@ -46,7 +47,7 @@ it('loads the hash only in the login query and never serializes it', async () =>
   expect(login?.passwordHash).toBe(record.passwordHash);
   expect(JSON.parse(JSON.stringify(login))).not.toHaveProperty('passwordHash');
   expect((await repo.findById(id))?.passwordHash).toBeUndefined();
-  expect((await repo.list(1, 20))[0][0].passwordHash).toBeUndefined();
+  expect((await repo.list(new ListUsersDto()))[0][0].passwordHash).toBeUndefined();
 });
 
 it('enforces canonical email uniqueness at the database boundary', async () => {
@@ -110,13 +111,22 @@ it('checks the current PostgreSQL account on every protected request', async () 
     const saved = await repo.findById(signup.body.id);
     expect(saved).toMatchObject({ fullName: 'Customer', phone: '+970 1234567' });
     const adminToken = await login(admin);
+    const list = (query: string) => api.get('/api/users?' + query).set('Authorization', adminToken);
+    const found = await list('search=CUSTOMER@&role=CUSTOMER&status=active').expect(200);
+    expect(found.body).toMatchObject({total:1,items:[{id:signup.body.id}]});
+    expect(found.body.items[0]).not.toHaveProperty('tokenVersion');
+    const second = await list('search=example.test&sort=email&direction=ASC&page=2&limit=1').expect(200);
+    expect(second.body.items[0].email).toBe('customer@example.test');
+    expect((await list('search=customer&role=OWNER').expect(200)).body.total).toBe(0);
     const status = '/api/users/' + signup.body.id + '/status';
     await api.patch(status).set('Authorization', adminToken).send({ isActive: false }).expect(200);
+    expect((await list('status=inactive&search=cust').expect(200)).body.total).toBe(1);
     await api.get('/api/auth/me').set('Authorization', customerToken).expect(401);
     await api.patch('/api/users/me').set('Authorization', customerToken)
       .send({ phone: null }).expect(401);
     await api.post('/api/auth/login').send({ email, password }).expect(401);
     await api.patch(status).set('Authorization', adminToken).send({ isActive: true }).expect(200);
+    await api.get('/api/auth/me').set('Authorization', customerToken).expect(401);
     const me = await api.get('/api/auth/me').set('Authorization', await login(email)).expect(200);
     expect(me.body).toMatchObject({ phone: saved?.phone, isActive: true });
     expect(me.body).not.toHaveProperty('passwordHash');

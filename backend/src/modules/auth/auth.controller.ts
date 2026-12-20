@@ -2,6 +2,7 @@ import {
   Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { LoginLimitGuard } from './login-limit.guard';
 import { User } from '../../database/entities';
 import { AuthGuard, CurrentUser, Roles, RolesGuard } from './auth.guard';
 import { AuthService, userView } from './auth.service';
@@ -22,6 +23,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @UseGuards(LoginLimitGuard)
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ type: SessionDto })
@@ -58,7 +60,7 @@ export class UsersController {
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ type: UsersPageDto })
   list(@Query() dto: ListUsersDto) {
-    return this.auth.list(dto.page, dto.limit);
+    return this.auth.list(dto);
   }
 
   @Get(':id')

@@ -16,7 +16,7 @@ async function bootstrap() {
     .build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, options));
   app.enableShutdownHooks();
-  await app.listen(config.getOrThrow<number>('PORT'), '127.0.0.1');
+  await app.listen(config.getOrThrow<number>('PORT'), config.getOrThrow<string>('HOST'));
   Logger.log(
     'PostgreSQL and MongoDB connected at startup. API listening at ' + (await app.getUrl()),
   );

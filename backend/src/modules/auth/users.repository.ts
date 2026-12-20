@@ -2,19 +2,20 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { User } from '../../database/entities';
-import { ProfileDto, RegisterDto } from './dto';
+import { ListUsersDto, ProfileDto, RegisterDto } from './dto';
 
-type NewUser = Pick<RegisterDto, 'fullName' | 'email' | 'role'> & { passwordHash: string };
+type NewUser = Pick<RegisterDto, 'fullName' | 'email' | 'role' | 'phone'> & { passwordHash: string };
 
 export class EmailTakenError extends Error {}
 
-export abstract class UserRepository {
-  abstract findById(id: string): Promise<User | null>;
-  abstract findForLogin(email: string): Promise<User | null>;
-  abstract create(input: NewUser): Promise<User>;
-  abstract list(page: number, limit: number): Promise<[User[], number]>;
-  abstract updateProfile(id: string, input: ProfileDto): Promise<User | null>;
-  abstract updateStatus(id: string, active: boolean): Promise<User | null>;
+export const UserRepository = Symbol('UserRepository');
+export interface UserRepository {
+  findById(id: string): Promise<User | null>;
+  findForLogin(email: string): Promise<User | null>;
+  create(input: NewUser): Promise<User>;
+  list(filters: ListUsersDto): Promise<[User[], number]>;
+  updateProfile(id: string, input: ProfileDto): Promise<User | null>;
+  updateStatus(id: string, active: boolean): Promise<User | null>;
 }
 
 @Injectable()
@@ -38,10 +39,17 @@ export class PostgresUserRepository implements UserRepository {
       throw error;
     }
   }
-  list(page: number, limit: number) {
-    return this.users.findAndCount({
-      order: { createdAt: 'DESC', id: 'ASC' }, skip: (page - 1) * limit, take: limit,
-    });
+  list(filters: ListUsersDto) {
+    const { page, limit } = filters;
+    const query = this.users.createQueryBuilder('u');
+    if (filters.search) {
+      query.andWhere('(strpos(lower(u.fullName), lower(:term)) > 0 OR strpos(lower(u.email), lower(:term)) > 0)', { term: filters.search });
+    }
+    if (filters.role) query.andWhere('u.role = :role', { role: filters.role });
+    if (filters.status) query.andWhere('u.isActive = :active', { active: filters.status === 'active' });
+    const columns = { createdAt: 'u.createdAt', fullName: 'u.fullName', email: 'u.email' };
+    return query.orderBy(columns[filters.sort], filters.direction)
+      .addOrderBy('u.id', 'ASC').skip((page - 1) * limit).take(limit).getManyAndCount();
   }
   async updateProfile(id: string, input: ProfileDto) {
     const result = await this.users.update({ id, isActive: true }, input);
@@ -50,7 +58,12 @@ export class PostgresUserRepository implements UserRepository {
     return user?.isActive ? user : null;
   }
   async updateStatus(id: string, active: boolean) {
-    const result = await this.users.createQueryBuilder().update(User).set({ isActive: active })
+    const result = await this.users.createQueryBuilder().update(User)
+      .set({
+        isActive: active,
+        tokenVersion: () => 'token_version + CASE WHEN is_active <> :active THEN 1 ELSE 0 END',
+      })
+      .setParameter('active', active)
       .where('id = :id AND role <> :admin', { id, admin: 'ADMIN' }).execute();
     return result.affected ? this.findById(id) : null;
   }
