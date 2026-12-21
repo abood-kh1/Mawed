@@ -1,6 +1,6 @@
 # Mawed · موعد
 
-Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes the Angular shell, database foundation and local authentication. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/COURSE_REQUIREMENTS.md) and [latest checks](docs/tasks/TASK-004.md).
+Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes authentication, hall management and full-day booking requests. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/COURSE_REQUIREMENTS.md) and [latest checks](docs/tasks/TASK-007.md).
 
 ## Prerequisites
 
@@ -90,6 +90,10 @@ Build output goes to `frontend/dist/frontend/browser` and `backend/dist`. No lin
 ## Halls
 
 Open [Browse halls](http://localhost:4200/halls) without signing in. Register as a Hall Owner, sign in and follow My halls from My account to create, edit, deactivate or reactivate a hall. Enter ILS prices such as 950.50. Missing images use the rings placeholder. TASK-004 uses the existing schema and configuration. See [API contracts](docs/API_CONTRACTS.md).
+
+## Bookings
+
+Sign in as a customer, browse halls and open View details. Choose a date and guest count, check the price, select any extras and submit. Open Bookings from My account to review requests. Owners can confirm or reject pending requests for their halls. Admins have read-only access. See [TASK-007](docs/tasks/TASK-007.md) for the walkthrough and team dependencies.
 
 ## Authentication (TASK-003R)
 

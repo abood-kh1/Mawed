@@ -40,17 +40,29 @@ Create requires trimmed nonempty name (160), city (100), address (300), capacity
 
 Use the same AuthGuard and RolesGuard. Derive the caller ID from CurrentUser. Require OWNER for management and compare hall.ownerId with user.id after acquiring lockHall on the transaction manager. Look up a service's parent hall on the server. For availability changes check the current hall and booking state under that same lock. Return 401 for missing or expired credentials, 403 for other roles or owners and 404 for missing halls. ADMIN has public read access only. Inactive halls stay manageable by their owner. Public child reads must check parent visibility. The following child endpoints are still planned.
 
-## Planned JSON routes
-
 ### Bookings
 
-- `GET /api/bookings`
-- `GET /api/bookings/:id`
-- `POST /api/bookings/quote`
-- `POST /api/bookings`
-- `PATCH /api/bookings/:id/confirm`
-- `PATCH /api/bookings/:id/reject`
-- `PATCH /api/bookings/:id/cancel`
+All routes require a bearer token. Customers see their requests, owners see requests for halls they own and administrators can read all bookings.
+
+| Request | Result |
+|---|---|
+| GET /api/bookings | 200, scoped list with hall.name and customer.fullName |
+| GET /api/bookings/:id | 200, scoped booking with saved service lines. Missing or out of scope returns 404 |
+| POST /api/bookings/quote | CUSTOMER, 200 with current price and active options. Does not reserve the day |
+| POST /api/bookings | CUSTOMER, 201 with a PENDING booking and saved prices |
+| PATCH /api/bookings/:id/confirm | Owning OWNER, confirms and rejects pending rivals in the same transaction |
+| PATCH /api/bookings/:id/reject | Owning OWNER, rejects a pending request |
+| PATCH /api/bookings/:id/cancel | Requesting CUSTOMER, cancels a pending request |
+
+Both POST routes take `{hallId, bookingDate, guestCount, serviceIds?}`. Use UUIDs, a YYYY-MM-DD date in Asia/Gaza, a positive integer within capacity and an optional array of distinct active service IDs from that hall. Omit prices, status and user IDs. The server recomputes at submission, so a quote can change before saving.
+
+The quote includes hallPrice, servicesTotal, totalPrice (ILS decimal strings), options (id, name, pricingType, price) and services (hallServiceId, serviceName, pricingType, quantity, unitPrice, subtotal). FIXED uses one unit and PER_GUEST uses guestCount. Stored amounts stay unchanged on confirmation.
+
+List responses use `{items,page,limit,total,totalPages}`. Search by literal case-insensitive hall or customer name with search (1–160 characters). Filter by status (PENDING, CONFIRMED, REJECTED, CANCELLED). Sort by createdAt (default), bookingDate or totalPrice, with direction DESC (default) or ASC then id ASC. Page defaults to 1 (1–100000) and limit to 6 (1–100).
+
+PATCH actions need no body and return the updated booking (200). Invalid input, past dates, excess capacity and invalid services return 400. Wrong role or ownership on writes returns 403. Missing records return 404. Inactive halls, blocked or confirmed days and changes to non-pending bookings return 409.
+
+## Planned JSON routes
 
 ### Hall Services
 
