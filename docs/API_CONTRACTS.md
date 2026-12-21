@@ -21,16 +21,26 @@ User views contain `id, fullName, email, phone, role, isActive, createdAt, updat
 
 Invalid fields, unexpected properties and malformed IDs return 400. Admin queries for unknown user IDs return 404.
 
-## Planned JSON routes
-
 ### Halls
 
-- `GET /api/halls`
-- `GET /api/halls/mine`
-- `GET /api/halls/:id`
-- `POST /api/halls`
-- `PATCH /api/halls/:id`
-- `DELETE /api/halls/:id`
+| Request | Access and result |
+|---|---|
+| GET /api/halls | Public, active halls only |
+| GET /api/halls/mine | OWNER, all own halls including inactive ones. Registered before the ID route |
+| GET /api/halls/:id | Public, 404 for missing or inactive |
+| POST /api/halls | OWNER, 201 with the new active hall |
+| PATCH /api/halls/:id | Owning OWNER, 200 with updated hall. Send {"isActive":true} to reactivate |
+| DELETE /api/halls/:id | Owning OWNER, 200 with inactive hall. Keeps the row and its bookings |
+
+Both lists return `{items,page,limit,total,totalPages}`. Defaults are page 1, limit 6, sort dailyPrice and direction ASC. Page range 1–100000, limit 1–100. Sort by dailyPrice or capacity with ASC or DESC and UUID ascending for ties. Combine search (literal name substring, 1–160), city (exact, 1–100), minCapacity (positive integer), minPrice and maxPrice (non-negative ILS decimals). Text filters ignore case. Bounds are inclusive. Invalid ranges, unknown fields and malformed UUIDs return 400.
+
+Create requires trimmed nonempty name (160), city (100), address (300), capacity (integer 1–2147483647) and dailyPrice (positive decimal string, up to 12 whole digits and two fractional digits, e.g. "950.50"). Optional fields are description, latitude (number −90…90), longitude (number −180…180) and imageUrl (HTTP/HTTPS without credentials). Use null to clear optional values. PATCH accepts a nonempty subset plus optional boolean isActive. Results include id, ownerId, isActive, createdAt and updatedAt. Never submit IDs or timestamps. No user object is joined.
+
+#### Ownership for Hall Services and Availability
+
+Use the same AuthGuard and RolesGuard. Derive the caller ID from CurrentUser. Require OWNER for management and compare hall.ownerId with user.id after acquiring lockHall on the transaction manager. Look up a service's parent hall on the server. For availability changes check the current hall and booking state under that same lock. Return 401 for missing or expired credentials, 403 for other roles or owners and 404 for missing halls. ADMIN has public read access only. Inactive halls stay manageable by their owner. Public child reads must check parent visibility. The following child endpoints are still planned.
+
+## Planned JSON routes
 
 ### Bookings
 
@@ -73,6 +83,6 @@ Invalid fields, unexpected properties and malformed IDs return 400. Admin querie
 
 - `GET /api/integrations/geocode`
 
-Ensure future static routes such as `/halls/mine` cannot be mistakenly handled as parameterized ID routes.
+Keep static routes before parameterized ID routes.
 
-The detailed endpoint authorization and DTO contracts will be finalized before business module implementation.
+Finalize the remaining planned DTOs before implementing each module.

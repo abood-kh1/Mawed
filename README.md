@@ -1,6 +1,6 @@
 # Mawed · موعد
 
-Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes the Angular shell, database foundation and local authentication. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/COURSE_REQUIREMENTS.md) and [latest checks](docs/tasks/TASK-003R.md).
+Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes the Angular shell, database foundation and local authentication. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/COURSE_REQUIREMENTS.md) and [latest checks](docs/tasks/TASK-004.md).
 
 ## Prerequisites
 
@@ -86,6 +86,10 @@ npm run build --prefix backend
 ```
 
 Build output goes to `frontend/dist/frontend/browser` and `backend/dist`. No lint target is configured. TypeORM CLI configuration is in `backend/src/database/data-source.ts`. Run `npm run test:db --prefix backend` with both Compose services running for the additional database tests. These use POSTGRES_PASSWORD and MONGO_PASSWORD from backend/.env, fixed loopback endpoints and random mawed_test_ database names. They create and remove only their own test databases. See [TASK-002](docs/tasks/TASK-002.md) and [database design](docs/DATABASE_DESIGN.md).
+
+## Halls
+
+Open [Browse halls](http://localhost:4200/halls) without signing in. Register as a Hall Owner, sign in and follow My halls from My account to create, edit, deactivate or reactivate a hall. Enter ILS prices such as 950.50. Missing images use the rings placeholder. TASK-004 uses the existing schema and configuration. See [API contracts](docs/API_CONTRACTS.md).
 
 ## Authentication (TASK-003R)
 

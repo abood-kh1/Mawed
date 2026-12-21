@@ -1,0 +1,47 @@
+import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Hall, HallsService } from './halls.service';
+import { HallImage } from './hall-image';
+
+@Component({
+  imports: [RouterLink, HallImage],
+  styleUrl: './halls.css',
+  template: ` <a routerLink="/halls">← All halls</a>
+    @if (hall(); as h) {
+      <article class="detail">
+        <app-hall-image [url]="h.imageUrl" />
+        <div class="body">
+          <h1>{{ h.name }}</h1>
+          <p>{{ h.address }} · {{ h.city }}</p>
+          <strong>{{ h.dailyPrice }} ILS / day</strong> · {{ h.capacity }} guests
+          @if (h.description) {
+            <p>{{ h.description }}</p>
+          }
+          @if (h.latitude !== null) {
+            <p>Latitude {{ h.latitude }}</p>
+          }
+          @if (h.longitude !== null) {
+            <p>Longitude {{ h.longitude }}</p>
+          }
+        </div>
+      </article>
+    } @else if (error()) {
+      <p role="alert">{{ error() }}</p>
+    } @else {
+      <p role="status">Loading hall…</p>
+    }`,
+})
+export class HallDetails {
+  hall = signal<Hall | null>(null);
+  error = signal('');
+  constructor() {
+    const id = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
+    inject(HallsService)
+      .detail(id)
+      .subscribe({
+        next: (h) => this.hall.set(h),
+        error: (e) =>
+          this.error.set(e.status === 404 ? 'Hall unavailable.' : 'Could not load the hall.'),
+      });
+  }
+}
