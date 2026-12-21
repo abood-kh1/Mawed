@@ -6,6 +6,7 @@ import { BookingsService } from './bookings.service';
 
 @Module({
   imports: [AuthModule],
+  exports: [BookingsRepository],
   controllers: [BookingsController],
   providers: [BookingsRepository, BookingsService],
 })

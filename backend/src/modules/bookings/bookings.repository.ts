@@ -7,7 +7,7 @@ import { BookingQuery } from './dto';
 @Injectable()
 export class BookingsRepository {
   constructor(private readonly db: DataSource) {}
-  private visible(user: User) {
+  visible(user: User) {
     const q = this.db
       .createQueryBuilder(Booking, 'b')
       .innerJoin('b.hall', 'hall')
