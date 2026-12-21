@@ -1,0 +1,105 @@
+<nav><a routerLink="/account">My account</a><a routerLink="/halls">Browse halls</a></nav>
+@if (user(); as account) {
+  <h1>
+    {{
+      account.role === 'CUSTOMER'
+        ? 'My bookings'
+        : account.role === 'OWNER'
+          ? 'Hall bookings'
+          : 'All bookings'
+    }}
+  </h1>
+  <form class="filters" [formGroup]="filters" (ngSubmit)="load()">
+    <label>Hall or customer<input type="search" formControlName="search" maxlength="160" /></label>
+    <label
+      >Status<select formControlName="status">
+        <option value="">All</option>
+        @for (status of ['PENDING', 'CONFIRMED', 'CANCELLED', 'REJECTED']; track status) {
+          <option>{{ status }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Sort by<select formControlName="sort">
+        <option value="createdAt">Requested</option>
+        <option value="bookingDate">Event date</option>
+        <option value="totalPrice">Price</option>
+      </select></label
+    >
+    <label
+      >Order<select formControlName="direction">
+        <option value="DESC">Descending</option>
+        <option value="ASC">Ascending</option>
+      </select></label
+    >
+    <button [disabled]="busy()">Search</button>
+  </form>
+  @if (result(); as data) {
+    <div class="cards">
+      @for (b of data.items; track b.id) {
+        <article class="body">
+          <small>{{ b.status }}</small>
+          <h2>{{ b.hall.name }}</h2>
+          <p>{{ b.bookingDate }} · {{ b.guestCount }} guests</p>
+          @if (account.role !== 'CUSTOMER') {
+            <p>{{ b.customer.fullName }}</p>
+          }
+          <header>
+            <strong>{{ b.totalPrice }} ILS</strong>
+            <button
+              class="secondary"
+              [disabled]="busy()"
+              (click)="showPrice(b.id)"
+              [attr.aria-expanded]="details()?.id === b.id"
+            >
+              Price details
+            </button>
+          </header>
+          @if (details(); as price) {
+            @if (price.id === b.id) {
+              <p>Hall · {{ price.hallPrice }} ILS</p>
+              @for (line of price.services; track $index) {
+                <p>{{ line.serviceName }} × {{ line.quantity }} · {{ line.subtotal }} ILS</p>
+              }
+            }
+          }
+          @if (b.status === 'PENDING' && account.role !== 'ADMIN') {
+            <footer>
+              @if (account.role === 'CUSTOMER') {
+                <button [disabled]="busy()" class="secondary" (click)="change(b.id, 'cancel')">
+                  Cancel request
+                </button>
+              } @else {
+                <button [disabled]="busy()" (click)="change(b.id, 'confirm')">Confirm</button>
+                <button [disabled]="busy()" class="secondary" (click)="change(b.id, 'reject')">
+                  Reject
+                </button>
+              }
+            </footer>
+          }
+        </article>
+      } @empty {
+        <p>No matching bookings.</p>
+      }
+    </div>
+    @if (data.totalPages > 1) {
+      <nav>
+        <button [disabled]="busy() || data.page === 1" (click)="load(data.page - 1)">
+          Previous
+        </button>
+        Page {{ data.page }} of {{ data.totalPages }}
+        <button [disabled]="busy() || data.page === data.totalPages" (click)="load(data.page + 1)">
+          Next
+        </button>
+      </nav>
+    }
+  }
+} @else {
+  <a routerLink="/login">Sign in</a>
+}
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+@if (busy()) {
+  <p role="status">Loading…</p>
+}

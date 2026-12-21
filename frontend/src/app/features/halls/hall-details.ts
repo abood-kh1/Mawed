@@ -2,9 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Hall, HallsService } from './halls.service';
 import { HallImage } from './hall-image';
+import { Session } from '../auth/session';
+import { BookingForm } from '../bookings/booking-form';
 
 @Component({
-  imports: [RouterLink, HallImage],
+  imports: [RouterLink, HallImage, BookingForm],
   styleUrl: './halls.css',
   template: ` <a routerLink="/halls">← All halls</a>
     @if (hall(); as h) {
@@ -25,6 +27,11 @@ import { HallImage } from './hall-image';
           }
         </div>
       </article>
+      @if (user()?.role === 'CUSTOMER') {
+        <app-booking-form [hall]="h" />
+      } @else if (!user()) {
+        <a routerLink="/login">Sign in to request a booking</a>
+      }
     } @else if (error()) {
       <p role="alert">{{ error() }}</p>
     } @else {
@@ -32,6 +39,7 @@ import { HallImage } from './hall-image';
     }`,
 })
 export class HallDetails {
+  user = inject(Session).user;
   hall = signal<Hall | null>(null);
   error = signal('');
   constructor() {

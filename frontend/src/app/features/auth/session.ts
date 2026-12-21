@@ -82,10 +82,12 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const api = new URL(environment.apiBaseUrl, location.origin);
   const url = new URL(request.url, location.origin);
   const users = api.pathname + '/users';
+  const bookings = api.pathname + '/bookings';
+  const bookingRequest = url.pathname === bookings || url.pathname.startsWith(bookings + '/');
   const halls = api.pathname + '/halls';
   const hallRequest = url.pathname === halls + '/mine' ||
     (request.method !== 'GET' && (url.pathname === halls || url.pathname.startsWith(halls + '/')));
-  if (url.origin !== api.origin || !(hallRequest || url.pathname === api.pathname + '/auth/me' ||
+  if (url.origin !== api.origin || !(bookingRequest || hallRequest || url.pathname === api.pathname + '/auth/me' ||
     url.pathname === users || url.pathname.startsWith(users + '/'))) return next(request);
 
   const session = inject(Session);

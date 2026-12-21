@@ -1,5 +1,6 @@
 <nav>
   <a routerLink="/">Mawed home</a>
+  @if (user()) { <a routerLink="/bookings">Bookings</a> }
   @if (mine) {
     <a routerLink="/halls">Browse halls</a>
   } @else if (user()?.role === 'OWNER') {
