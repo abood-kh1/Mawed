@@ -1,6 +1,6 @@
 # Approved business rules
 
-TASK-002 enforces the [database constraints](DATABASE_DESIGN.md). [TASK-003](tasks/TASK-003.md) covers access to profiles and account management. TASK-004 implements owner-managed halls and public active listings. Booking rules remain planned.
+TASK-002 enforces the [database constraints](DATABASE_DESIGN.md). [TASK-003](tasks/TASK-003.md) covers access to profiles and account management. TASK-004 implements owner-managed halls and public active listings. [TASK-007](tasks/TASK-007.md) covers booking requests and decisions.
 
 ## Users and authorization
 
@@ -44,7 +44,7 @@ Owners can confirm or reject pending requests for their halls.
 
 Customers can cancel their own pending requests.
 
-When one booking is confirmed, other pending requests for the same hall and date should be rejected atomically under the proposed simplified workflow.
+Confirmation rejects other pending requests for the same hall and date in the same transaction.
 
 Confirmed booking cancellation and rescheduling are outside the initial scope.
 
