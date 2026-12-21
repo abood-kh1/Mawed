@@ -1,3 +1,4 @@
+import { BookingsModule } from './modules/bookings/bookings.module';
 import { models } from './database/documents';
 import { entities } from './database/entities';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
@@ -34,6 +35,7 @@ import { HealthModule } from './modules/health/health.module';
     MongooseModule.forFeature(models),
     HealthModule,
     HallsModule,
+    BookingsModule,
     AuthModule,
   ],
 })
