@@ -5,6 +5,11 @@ import { Landing } from './features/landing/landing';
 
 export const routes: Routes = [
   {
+    path: 'dashboard',
+    canActivate: [() => !!inject(Session).user() || inject(Router).parseUrl('/login')],
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
     path: 'bookings',
     canActivate: [() => !!inject(Session).user() || inject(Router).parseUrl('/login')],
     loadComponent: () => import('./features/bookings/bookings.page').then((m) => m.BookingsPage),
