@@ -1,48 +1,50 @@
+import {Preferences} from '../preferences/preferences';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
 import { Session } from './session';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule],
   styleUrl: './auth.css',
   template: `
     <section aria-labelledby="auth-title">
-      <a routerLink="/" class="home"><img src="rings.svg" width="38" height="30" alt="">Mawed home</a>
-      <h1 id="auth-title">{{ registering() ? 'Create account' : 'Sign in' }}</h1>
+
+      <h1 id="auth-title">{{ p.t(registering() ? 'Create account' : 'Sign in') }}</h1>
       <form [formGroup]="form" (ngSubmit)="submit()">
         @if (registering()) {
-          <label>Full name <input formControlName="fullName" autocomplete="name" maxlength="150" required></label>
-          <label>Phone (optional)<input type="tel" formControlName="phone" autocomplete="tel" maxlength="30"></label>
-          <label>Account type
+          <label>{{p.t('Full name')}} <input formControlName="fullName" autocomplete="name" maxlength="150" required></label>
+          <label>{{p.t('Phone (optional)')}}<input type="tel" formControlName="phone" autocomplete="tel" maxlength="30"></label>
+          <label>{{p.t('Account type')}}
             <select formControlName="role">
-              <option value="CUSTOMER">Customer</option>
-              <option value="OWNER">Hall owner</option>
+              <option value="CUSTOMER">{{p.t('Customer')}}</option>
+              <option value="OWNER">{{p.t('Hall owner')}}</option>
             </select>
           </label>
         }
-        <label>Email <input type="email" formControlName="email" autocomplete="username" maxlength="254" required></label>
-        <label>Password
+        <label>{{p.t('Email')}} <input type="email" formControlName="email" autocomplete="username" maxlength="254" required></label>
+        <label>{{p.t('Password')}}
           <input type="password" formControlName="password" maxlength="128" required
             [attr.autocomplete]="registering() ? 'new-password' : 'current-password'">
         </label>
-        @if (registering()) { <small>Use 12 to 128 characters.</small>
-          <label>Confirm password<input type="password" formControlName="confirmPassword" autocomplete="new-password" maxlength="128" required></label> }
+        @if (registering()) { <small>{{p.t('Use 12 to 128 characters.')}}</small>
+          <label>{{p.t('Confirm password')}}<input type="password" formControlName="confirmPassword" autocomplete="new-password" maxlength="128" required></label> }
         @if (notice()) { <p role="status">{{ notice() }}</p> }
         @if (error()) { <p role="alert">{{ error() }}</p> }
         <button type="submit" [disabled]="busy()">
-          {{ busy() ? 'Please wait…' : registering() ? 'Register' : 'Sign in' }}
+          {{ p.t(busy() ? 'Please wait…' : registering() ? 'Register' : 'Sign in') }}
         </button>
         <button type="button" [disabled]="busy()" (click)="toggle()">
-          {{ registering() ? 'Back to sign in' : 'Create an account' }}
+          {{ p.t(registering() ? 'Back to sign in' : 'Create an account') }}
         </button>
       </form>
     </section>
   `,
 })
 export class AuthPage {
+  p = inject(Preferences);
   private readonly session = inject(Session);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

@@ -15,7 +15,7 @@ import { Component, input, signal } from '@angular/core';
   styles: `
     :host {
       display: block;
-      background: #efe8d9;
+      background: radial-gradient(ellipse at center,var(--panel),var(--blush));
     }
     img {
       display: block;
@@ -26,7 +26,7 @@ import { Component, input, signal } from '@angular/core';
     .placeholder {
       object-fit: contain;
       box-sizing: border-box;
-      padding: 3rem;
+      padding: 4rem;
     }
   `,
 })

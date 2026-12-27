@@ -6,10 +6,10 @@ import { Observable } from 'rxjs';
 import { Session } from '../auth/session';
 import { Hall, HallsService, HallPage, HallInput } from './halls.service';
 import { HallForm } from './hall-form';
-import { HallImage } from './hall-image';
+import { HallCard } from './hall-card';
 
 @Component({
-  imports: [RouterLink, ReactiveFormsModule, HallForm, HallImage],
+  imports: [RouterLink, ReactiveFormsModule, HallForm, HallCard],
   templateUrl: './halls.html',
   styleUrl: './halls.css',
 })

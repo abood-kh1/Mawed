@@ -20,33 +20,7 @@ interface Summary {
 }
 @Component({
   selector: 'app-booking-table',
-  styles: [
-    `
-      :host {
-        display: block;
-        overflow: auto;
-        background: #fffcf6;
-        border-radius: 1rem;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: left;
-      }
-      td,
-      th,
-      p {
-        padding: 0.85rem;
-      }
-      th {
-        background: var(--ink);
-        color: white;
-      }
-      td {
-        border-bottom: 1px solid #e1d7c5;
-      }
-    `,
-  ],
+  styles: ':host{display:block;overflow:auto} td{min-width:7rem} p{padding:1rem}',
   template: ` @if (rows().length) {
       <table>
         <thead>
@@ -66,7 +40,9 @@ interface Summary {
               <td>{{ row.hall.name }}</td>
               <td>{{ row.customer.fullName }}</td>
               <td>{{ row.guestCount }}</td>
-              <td>{{ p.t(row.status) }}</td>
+              <td>
+                <span class="badge" [attr.data-status]="row.status">{{ p.t(row.status) }}</span>
+              </td>
               <td>{{ row.totalPrice }}</td>
             </tr>
           }
@@ -92,7 +68,8 @@ export class BookingTable {
       }
       strong {
         display: block;
-        font: 2rem Georgia;
+        font-size: 2rem;
+        color: var(--accent);
         margin-top: 0.4rem;
       }
       h2 {
@@ -101,6 +78,13 @@ export class BookingTable {
       meter {
         width: 100%;
         height: 1.2rem;
+        accent-color: var(--rose);
+      }
+      meter::-webkit-meter-optimum-value {
+        background: var(--rose);
+      }
+      .body {
+        border-top: 3px solid var(--rose);
       }
     `,
   ],
@@ -117,12 +101,10 @@ export class Dashboard {
   statuses = ['PENDING', 'CONFIRMED', 'CANCELLED', 'REJECTED'];
   filters = inject(FormBuilder).nonNullable.group({ from: '', to: '', status: '' });
   constructor() {
-    this.http
-      .get<Summary>(environment.apiBaseUrl + '/dashboard')
-      .subscribe({
-        next: (data) => this.summary.set(data),
-        error: (e) => this.error.set(bookingError(e)),
-      });
+    this.http.get<Summary>(environment.apiBaseUrl + '/dashboard').subscribe({
+      next: (data) => this.summary.set(data),
+      error: (e) => this.error.set(bookingError(e)),
+    });
     this.filters.valueChanges.subscribe(() => this.rows.set(null));
   }
   report(csv = false) {

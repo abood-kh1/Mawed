@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Hall, HallInput } from './halls.service';
@@ -7,44 +8,44 @@ import { Hall, HallInput } from './halls.service';
   imports: [ReactiveFormsModule],
   styleUrl: './halls.css',
   template: ` <form [formGroup]="form" (ngSubmit)="submit()">
-    <h2 class="wide">{{ hall() ? 'Edit hall' : 'Add hall' }}</h2>
-    <label>Hall name<input formControlName="name" maxlength="160" required /></label>
-    <label>City<input formControlName="city" maxlength="100" required /></label>
-    <label class="wide">Address<input formControlName="address" maxlength="300" required /></label>
-    <label>Capacity<input type="number" min="1" formControlName="capacity" required /></label>
+    <h2 class="wide">{{ p.t(hall() ? 'Edit hall' : 'Add hall') }}</h2>
+    <label>{{ p.t('Hall name') }}<input formControlName="name" maxlength="160" required /></label>
+    <label>{{ p.t('City') }}<input formControlName="city" maxlength="100" required /></label>
+    <label class="wide"
+      >{{ p.t('Address') }}<input formControlName="address" maxlength="300" required
+    /></label>
     <label
-      >Daily price (ILS)<input inputmode="decimal" formControlName="dailyPrice" required
+      >{{ p.t('Capacity') }}<input type="number" min="1" formControlName="capacity" required
+    /></label>
+    <label
+      >{{ p.t('Daily price (ILS)')
+      }}<input inputmode="decimal" formControlName="dailyPrice" required
     /></label>
     <label class="wide"
-      >Description (optional)<textarea formControlName="description"></textarea>
+      >{{ p.t('Description (optional)') }}<textarea formControlName="description"></textarea>
     </label>
-    <label class="wide">Image URL (optional)<input type="url" formControlName="imageUrl" /></label>
-    <label
-      >Latitude (optional)<input
-        type="number"
-        step="any"
-        min="-90"
-        max="90"
-        formControlName="latitude"
+    <label class="wide"
+      >{{ p.t('Image URL (optional)') }}<input type="url" formControlName="imageUrl"
     /></label>
     <label
-      >Longitude (optional)<input
-        type="number"
-        step="any"
-        min="-180"
-        max="180"
-        formControlName="longitude"
+      >{{ p.t('Latitude (optional)')
+      }}<input type="number" step="any" min="-90" max="90" formControlName="latitude"
+    /></label>
+    <label
+      >{{ p.t('Longitude (optional)')
+      }}<input type="number" step="any" min="-180" max="180" formControlName="longitude"
     /></label>
     @if (error()) {
       <p class="wide" role="alert">{{ error() }}</p>
     }
-    <button [disabled]="busy()">Save hall</button>
+    <button [disabled]="busy()">{{ p.t('Save hall') }}</button>
     <button type="button" class="secondary" [disabled]="busy()" (click)="cancel.emit()">
-      Cancel
+      {{ p.t('Cancel') }}
     </button>
   </form>`,
 })
 export class HallForm implements OnInit {
+  p = inject(Preferences);
   hall = input<Hall | null>(null);
   busy = input(false);
   save = output<HallInput>();

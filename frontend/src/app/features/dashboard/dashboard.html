@@ -1,11 +1,3 @@
-<nav>
-  <a routerLink="/account">{{ p.t('My account') }}</a><a routerLink="/bookings">{{ p.t('Bookings') }}</a>
-  @if (user()?.role === 'OWNER') {
-    <a routerLink="/my-halls">{{ p.t('My halls') }}</a>
-  } @else {
-    <a routerLink="/halls">{{ p.t('Browse halls') }}</a>
-  }
-</nav>
 <h1>{{ p.t('Dashboard') }}</h1>
 @if (user(); as account) {
   @if (summary(); as data) {

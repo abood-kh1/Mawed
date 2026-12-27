@@ -11,28 +11,31 @@ import { BookingForm } from '../bookings/booking-form';
   styleUrl: './halls.css',
   template: ` <a routerLink="/halls">{{ p.t('All halls') }}</a>
     @if (hall(); as h) {
-      <article class="detail">
-        <app-hall-image [url]="h.imageUrl" />
-        <div class="body">
-          <h1>{{ h.name }}</h1>
-          <p>{{ h.address }} · {{ h.city }}</p>
-          <strong>{{ h.dailyPrice }} {{ p.t('ILS / day') }}</strong> · {{ h.capacity }} {{ p.t('guests') }}
-          @if (h.description) {
-            <p>{{ h.description }}</p>
-          }
-          @if (h.latitude !== null) {
-            <p>Latitude {{ h.latitude }}</p>
-          }
-          @if (h.longitude !== null) {
-            <p>Longitude {{ h.longitude }}</p>
-          }
-        </div>
-      </article>
-      @if (user()?.role === 'CUSTOMER') {
-        <app-booking-form [hall]="h" />
-      } @else if (!user()) {
-        <a routerLink="/login">Sign in to request a booking</a>
-      }
+      <div class="details">
+        <article class="detail">
+          <app-hall-image [url]="h.imageUrl" />
+          <div class="body">
+            <h1>{{ h.name }}</h1>
+            <p>{{ h.address }} · {{ h.city }}</p>
+            <strong>{{ h.dailyPrice }} {{ p.t('ILS / day') }}</strong> · {{ h.capacity }}
+            {{ p.t('guests') }}
+            @if (h.description) {
+              <p>{{ h.description }}</p>
+            }
+            @if (h.latitude !== null) {
+              <p>Latitude {{ h.latitude }}</p>
+            }
+            @if (h.longitude !== null) {
+              <p>Longitude {{ h.longitude }}</p>
+            }
+          </div>
+        </article>
+        @if (user()?.role === 'CUSTOMER') {
+          <app-booking-form [hall]="h" />
+        } @else if (!user()) {
+          <a routerLink="/login">{{ p.t('Sign in to request a booking') }}</a>
+        }
+      </div>
     } @else if (error()) {
       <p role="alert">{{ error() }}</p>
     } @else {
