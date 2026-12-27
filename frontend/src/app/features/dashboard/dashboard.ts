@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, inject, input, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -50,11 +51,11 @@ interface Summary {
       <table>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Hall</th>
-            <th>Customer</th>
-            <th>Guests</th>
-            <th>Status</th>
+            <th>{{ p.t('Date') }}</th>
+            <th>{{ p.t('Hall') }}</th>
+            <th>{{ p.t('Customer') }}</th>
+            <th>{{ p.t('Guests') }}</th>
+            <th>{{ p.t('Status') }}</th>
             <th>ILS</th>
           </tr>
         </thead>
@@ -65,17 +66,18 @@ interface Summary {
               <td>{{ row.hall.name }}</td>
               <td>{{ row.customer.fullName }}</td>
               <td>{{ row.guestCount }}</td>
-              <td>{{ row.status }}</td>
+              <td>{{ p.t(row.status) }}</td>
               <td>{{ row.totalPrice }}</td>
             </tr>
           }
         </tbody>
       </table>
     } @else {
-      <p>No bookings found.</p>
+      <p>{{ p.t('No bookings found.') }}</p>
     }`,
 })
 export class BookingTable {
+  p = inject(Preferences);
   rows = input.required<Booking[]>();
 }
 
@@ -104,6 +106,7 @@ export class BookingTable {
   ],
 })
 export class Dashboard {
+  p = inject(Preferences);
   user = inject(Session).user;
   private http = inject(HttpClient);
   private url = environment.apiBaseUrl + '/reports/bookings';

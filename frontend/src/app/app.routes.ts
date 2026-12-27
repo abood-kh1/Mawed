@@ -5,6 +5,16 @@ import { Landing } from './features/landing/landing';
 
 export const routes: Routes = [
   {
+    path: 'settings',
+    canActivate: [() => !!inject(Session).user() || inject(Router).parseUrl('/login')],
+    loadComponent: () => import('./features/preferences/settings').then(m => m.SettingsPage),
+  },
+  {
+    path: 'notifications',
+    canActivate: [() => !!inject(Session).user() || inject(Router).parseUrl('/login')],
+    loadComponent: () => import('./features/preferences/notifications').then(m => m.NotificationsPage),
+  },
+  {
     path: 'dashboard',
     canActivate: [() => !!inject(Session).user() || inject(Router).parseUrl('/login')],
     loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),

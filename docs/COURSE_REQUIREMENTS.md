@@ -1,16 +1,16 @@
 # Mandatory course requirements
 
-These apply to the completed project. See [TASK-009 evidence](tasks/TASK-009.md) and the [framework examples](ARCHITECTURE.md).
+These apply to the completed project. See [TASK-008 evidence](tasks/TASK-008.md) and [dashboard evidence](tasks/TASK-009.md) and the [framework examples](ARCHITECTURE.md).
 
 ## Functional requirements
 
-| ID | Requirement | TASK-009 status |
+| ID | Requirement | Current status |
 |---|---|---|
 | F01 | A realistic application domain with identifiable users. | Defined in scope |
 | F02 | Authentication and at least three differentiated user roles, enforced server-side. | Implemented — customer accounts, owner-only hall writes and admin-only user management |
-| F03 | At least seven meaningful functional modules in the main navigation. | Partial — halls, bookings, dashboard and account links |
+| F03 | At least seven meaningful functional modules in the main navigation. | Partial — halls, bookings, dashboard, account, settings and notifications |
 | F04 | Complete CRUD operations for relevant business entities. | Partial — halls with logical deletion |
-| F05 | Meaningful use of both SQL and NoSQL databases. | Partial — schemas, seed and real tests. Application workflows pending |
+| F05 | Meaningful use of both SQL and NoSQL databases. | Implemented — PostgreSQL bookings and MongoDB settings and decision notifications |
 | F06 | At least two advanced operations, including one bulk operation. | Partial — confirmation rejects competing requests in bulk. Availability management pending |
 | F07 | A meaningful business process involving computation or processing and persistent output. | Implemented — full-day pricing and saved booking snapshots |
 | F08 | Search, filtering, sorting, and pagination. | Implemented for bookings, halls and admin users |
@@ -18,11 +18,11 @@ These apply to the completed project. See [TASK-009 evidence](tasks/TASK-009.md)
 | F10 | Responsive mobile-friendly layouts. | Partial — landing, accounts, halls, bookings and dashboard |
 | F11 | A dashboard based on application data. | Implemented — role-specific PostgreSQL aggregates, recent requests and filtered booking reports with CSV export |
 | F12 | Client-side and server-side input validation with useful feedback. | Partial — registration, profile, hall and booking forms |
-| F13 | A user profile and at least three functional user-level customizations. | Partial — profile edits implemented. Preference workflows pending |
+| F13 | A user profile and at least three functional user-level customizations. | Implemented — profile edits, theme, language and email preference. Delivery deferred to TASK-010 |
 
 ## Framework requirements
 
-| ID | Requirement | TASK-009 status |
+| ID | Requirement | Current status |
 |---|---|---|
 | W01 | Recommended framework project structure. | Implemented — Angular and Nest modules |
 | W02 | Separation of presentation, business logic, data access, and configuration. | Partial — config, persistence and presentation |
@@ -40,13 +40,13 @@ These apply to the completed project. See [TASK-009 evidence](tasks/TASK-009.md)
 | W14 | Constructor Dependency Injection. | Implemented — HealthService and HttpClient |
 | W15 | Dependency Inversion through interfaces. | Implemented — UserRepository interface and symbol token |
 | W16 | Consistent error handling and logging. | Partial — Nest errors and logging |
-| W17 | Automated business logic and API/data tests. | Partial — config, health, database and concurrency tests. Authentication and hall access covered. Booking pricing, permissions and concurrent confirmations covered |
-| W18 | Manual end-to-end workflow testing. | Partial — local browser checks for three roles and hall management. Booking, dashboard and CSV workflows verified in Chrome |
+| W17 | Automated business logic and API/data tests. | Partial — config, health, database and concurrency tests. Authentication and hall access covered. Booking pricing, permissions and concurrent confirmations covered. MongoDB preferences and inbox isolation tested |
+| W18 | Manual end-to-end workflow testing. | Partial — local browser checks for three roles and hall management. Booking, dashboard, CSV, settings and notification workflows verified in Chrome |
 | W19 | At least three meaningful framework customizations using supported extension points without modifying framework core. | Implemented — custom middleware, guards and Angular interceptor |
 
 ## Final deliverables
 
-| ID | Requirement | TASK-009 status |
+| ID | Requirement | Current status |
 |---|---|---|
 | D01 | Publicly deployed cloud application. | Planned |
 | D02 | Complete source-code repository. | Partial — local foundation |

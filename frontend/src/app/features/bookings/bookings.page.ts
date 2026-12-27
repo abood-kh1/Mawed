@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -17,6 +18,7 @@ import {
   templateUrl: './bookings.html',
 })
 export class BookingsPage {
+  p = inject(Preferences);
   user = inject(Session).user;
   private api = inject(BookingsService);
   result = signal<BookingPage | null>(null);
