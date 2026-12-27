@@ -2,7 +2,7 @@
   <img src="rings.svg" alt="" width="86" height="69" />
   <h1 id="name">Mawed</h1>
   <div class="arabic" lang="ar" dir="rtl">موعد</div>
-  <p>Wedding hall booking</p>
+  <p>{{ p.t('Wedding hall booking') }}</p>
   <div role="status" [attr.data-state]="state()">
     @switch (state()) {
       @case ('checking') {
@@ -17,11 +17,11 @@
     }
   </div>
   @if (state() === 'unavailable') {
-    <button type="button" (click)="check()">Try again</button>
+    <button type="button" (click)="check()">{{ p.t('Try again') }}</button>
   }
-  <a routerLink="/halls">Browse halls</a>
+  <a routerLink="/halls">{{ p.t('Browse halls') }}</a>
   @if (user()) {
-    <a routerLink="/account">My account</a>
+    <a routerLink="/account">{{ p.t('My account') }}</a>
   } @else {
     <a routerLink="/login">Sign in or register</a>
   }

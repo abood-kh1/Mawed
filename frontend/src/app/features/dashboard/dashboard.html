@@ -1,45 +1,45 @@
 <nav>
-  <a routerLink="/account">My account</a><a routerLink="/bookings">Bookings</a>
+  <a routerLink="/account">{{ p.t('My account') }}</a><a routerLink="/bookings">{{ p.t('Bookings') }}</a>
   @if (user()?.role === 'OWNER') {
-    <a routerLink="/my-halls">My halls</a>
+    <a routerLink="/my-halls">{{ p.t('My halls') }}</a>
   } @else {
-    <a routerLink="/halls">Browse halls</a>
+    <a routerLink="/halls">{{ p.t('Browse halls') }}</a>
   }
 </nav>
-<h1>Dashboard</h1>
+<h1>{{ p.t('Dashboard') }}</h1>
 @if (user(); as account) {
   @if (summary(); as data) {
     <div class="cards">
       <article class="body">
-        Total bookings<strong>{{ data.totalBookings }}</strong>
+        {{ p.t('Total bookings') }}<strong>{{ data.totalBookings }}</strong>
       </article>
       @if (account.role !== 'CUSTOMER') {
         <article class="body">
-          Total halls<strong>{{ data.totalHalls }}</strong>
+          {{ p.t('Total halls') }}<strong>{{ data.totalHalls }}</strong>
         </article>
       }
       @if (account.role === 'OWNER') {
         <article class="body">
-          Active halls<strong>{{ data.activeHalls }}</strong>
+          {{ p.t('Active halls') }}<strong>{{ data.activeHalls }}</strong>
         </article>
       }
       @if (account.role === 'ADMIN') {
         <article class="body">
-          Registered users<strong>{{ data.totalUsers }}</strong>
+          {{ p.t('Registered users') }}<strong>{{ data.totalUsers }}</strong>
         </article>
         <article class="body">
-          Owners<strong>{{ data.owners }}</strong>
+          {{ p.t('Owners') }}<strong>{{ data.owners }}</strong>
         </article>
         <article class="body">
-          Customers<strong>{{ data.customers }}</strong>
+          {{ p.t('Customers') }}<strong>{{ data.customers }}</strong>
         </article>
       }
     </div>
-    <h2>Booking status</h2>
+    <h2>{{ p.t('Booking status') }}</h2>
     <div class="cards">
       @for (status of statuses; track status) {
         <article class="body">
-          <small>{{ status }}</small
+          <small>{{ p.t(status) }}</small
           ><strong>{{ data.counts[status] }}</strong>
           <meter
             [attr.aria-label]="status"
@@ -49,24 +49,24 @@
         </article>
       }
     </div>
-    <h2>Recent bookings</h2>
+    <h2>{{ p.t('Recent bookings') }}</h2>
     <app-booking-table [rows]="data.recent" />
     @if (account.role !== 'CUSTOMER') {
-      <h2>Booking report</h2>
+      <h2>{{ p.t('Booking report') }}</h2>
       <form [formGroup]="filters" (ngSubmit)="report()">
-        <label>From<input type="date" formControlName="from" [readOnly]="busy()" /></label>
-        <label>To<input type="date" formControlName="to" [readOnly]="busy()" /></label>
+        <label>{{ p.t('From') }}<input type="date" formControlName="from" [readOnly]="busy()" /></label>
+        <label>{{ p.t('To') }}<input type="date" formControlName="to" [readOnly]="busy()" /></label>
         <label
-          >Status<select formControlName="status">
-            <option value="">All</option>
+          >{{ p.t('Status') }}<select formControlName="status">
+            <option value="">{{ p.t('All') }}</option>
             @for (status of statuses; track status) {
-              <option [disabled]="busy()">{{ status }}</option>
+              <option [value]="status" [disabled]="busy()">{{ p.t(status) }}</option>
             }
           </select></label
         >
-        <button [disabled]="busy()">Run report</button
+        <button [disabled]="busy()">{{ p.t('Run report') }}</button
         ><button class="secondary" type="button" [disabled]="busy()" (click)="report(true)">
-          Export CSV
+          {{ p.t('Export CSV') }}
         </button>
       </form>
       @if (rows(); as items) {
@@ -74,7 +74,7 @@
       }
     }
   } @else if (!error()) {
-    <p>Loading…</p>
+    <p>{{ p.t('Loading…') }}</p>
   }
 } @else {
   <a routerLink="/login">Sign in</a>

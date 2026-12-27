@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -13,6 +14,7 @@ import { HallImage } from './hall-image';
   styleUrl: './halls.css',
 })
 export class HallsPage implements OnInit {
+  p = inject(Preferences);
   readonly mine = inject(ActivatedRoute).snapshot.data['mine'] === true;
   readonly user = inject(Session).user;
   private readonly halls = inject(HallsService);

@@ -18,3 +18,20 @@ main {
   padding: 1.25rem;
   box-sizing: border-box;
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #10221f;
+  --ink: #d8eee4;
+  --gold: #efc88a;
+  --panel: #1b3430;
+}
+:root[data-theme="dark"] :is(article, section, form, app-booking-table, input, select, textarea, button, th) {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: #65867a;
+}
+:root[data-theme="dark"] :is(a,small) { color: var(--gold); }
+:root[data-theme="dark"] button:hover { background: #32584e; }
+:root[data-theme="dark"] [role="alert"] { color: #ffbcbc; }
+:root[dir="rtl"] :is(p,h1,h2,small) { letter-spacing: normal; }

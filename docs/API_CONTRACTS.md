@@ -72,6 +72,16 @@ All three GET routes require a bearer token. Missing or invalid sessions return 
 
 Both reports accept optional from and to (inclusive YYYY-MM-DD booking dates) and status (one of the four uppercase values). Invalid filters, reversed dates and extra parameters return 400.
 
+### Notifications and Preferences
+
+All routes require authentication (401 without a valid active session). Each uses the current user ID from the guard. Success returns 200.
+
+- GET /api/preferences returns theme (light or dark), language (ar or en) and emailNotifications (boolean). Creates defaults light, ar and true on first access.
+- PATCH /api/preferences accepts a nonempty subset of those fields and returns the saved settings. Invalid values, nulls and extra fields including userId return 400. Email delivery is deferred to TASK-010.
+- GET /api/notifications returns {items, unreadCount}, newest first. Items include _id, type, title, message, isRead, createdAt and optional data. BOOKING_CONFIRMED and BOOKING_REJECTED carry data.bookingId.
+- PATCH /api/notifications/read-all marks unread items for the caller and returns {updated} with the modified count.
+- PATCH /api/notifications/:id/read marks one item and returns it. Malformed ObjectId returns 400. Missing or foreign records return 404. Both read actions need no request body.
+
 ## Planned JSON routes
 
 ### Hall Services
@@ -86,14 +96,6 @@ Both reports accept optional from and to (inclusive YYYY-MM-DD booking dates) an
 - `GET /api/halls/:id/availability`
 - `POST /api/halls/:id/availability/block`
 - `POST /api/halls/:id/availability/unblock`
-
-### Notifications and Preferences
-
-- `GET /api/notifications`
-- `PATCH /api/notifications/:id/read`
-- `PATCH /api/notifications/read-all`
-- `GET /api/preferences`
-- `PATCH /api/preferences`
 
 ### Integrations
 

@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -11,27 +12,29 @@ import { Account, AccountsPage, Session } from './session';
   template: `
     <section aria-labelledby="account-title">
       <header>
-        <a routerLink="/" class="home"><img src="rings.svg" width="38" height="30" alt="">Mawed home</a>
+        <a routerLink="/" class="home"><img src="rings.svg" width="38" height="30" alt="">{{ p.t('Mawed home') }}</a>
         @if (session.user()) {
-          <button type="button" (click)="logout()">Sign out</button>
+          <button type="button" (click)="logout()">{{ p.t('Sign out') }}</button>
         }
       </header>
       <nav>
-        <a routerLink="/halls">Browse halls</a>
-        @if (session.user()) { <a routerLink="/dashboard">Dashboard</a> <a routerLink="/bookings">Bookings</a> }
-        @if (session.user()?.role === 'OWNER') { <a routerLink="/my-halls">My halls</a> }
+        <a routerLink="/halls">{{ p.t('Browse halls') }}</a>
+        @if (session.user()) { <a routerLink="/settings">{{ p.t('Settings') }}</a>
+          <a routerLink="/notifications">{{ p.t('Notifications') }} @if(p.unread() !== null){ ({{ p.unread() }}) }</a>
+          <a routerLink="/dashboard">{{ p.t('Dashboard') }}</a> <a routerLink="/bookings">{{ p.t('Bookings') }}</a> }
+        @if (session.user()?.role === 'OWNER') { <a routerLink="/my-halls">{{ p.t('My halls') }}</a> }
       </nav>
-      <h1 id="account-title">My account</h1>
+      <h1 id="account-title">{{ p.t('My account') }}</h1>
       @if (session.user(); as user) {
         <p>{{ user.email }} · {{ user.role }}</p>
         <form [formGroup]="form" (ngSubmit)="save()">
-          <label>Full name
+          <label>{{ p.t('Full name') }}
             <input formControlName="fullName" autocomplete="name" maxlength="150" required [readOnly]="busy()">
           </label>
-          <label>Phone (optional)
+          <label>{{ p.t('Phone (optional)') }}
             <input type="tel" formControlName="phone" autocomplete="tel" maxlength="30" [readOnly]="busy()">
           </label>
-          <button type="submit" [disabled]="busy()">Save profile</button>
+          <button type="submit" [disabled]="busy()">{{ p.t('Save profile') }}</button>
         </form>
       } @else {
         <a routerLink="/login">Sign in</a>
@@ -44,7 +47,7 @@ import { Account, AccountsPage, Session } from './session';
           <label>Search name or email<input type="search" formControlName="search" maxlength="150"></label>
           <label>Role<select formControlName="role"><option value="">All roles</option>
             <option>CUSTOMER</option><option>OWNER</option><option>ADMIN</option></select></label>
-          <label>Status<select formControlName="status"><option value="">All statuses</option>
+          <label>{{ p.t('Status') }}<select formControlName="status"><option value="">All statuses</option>
             <option value="active">Active</option><option value="inactive">Inactive</option></select></label>
           <label>Sort by<select formControlName="sort"><option value="">Created</option>
             <option value="fullName">Name</option><option value="email">Email</option></select></label>
@@ -57,7 +60,7 @@ import { Account, AccountsPage, Session } from './session';
         @if (page(); as list) {
           @if (list.items.length) {
           <table aria-label="User accounts">
-            <thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Account</th><th>Role</th><th>{{ p.t('Status') }}</th><th>Action</th></tr></thead>
             <tbody>
             @for (account of list.items; track account.id) {
               <tr>
@@ -77,9 +80,9 @@ import { Account, AccountsPage, Session } from './session';
             </tbody>
           </table>
           <nav aria-label="Account pages">
-            <button type="button" [disabled]="adminBusy() || list.page <= 1" (click)="load(list.page - 1)">Previous</button>
+            <button type="button" [disabled]="adminBusy() || list.page <= 1" (click)="load(list.page - 1)">{{ p.t('Previous') }}</button>
             <span>{{ list.page }} of {{ list.totalPages }} · {{ list.total }} {{ list.total === 1 ? 'user' : 'users' }}</span>
-            <button type="button" [disabled]="adminBusy() || list.page >= list.totalPages" (click)="load(list.page + 1)">Next</button>
+            <button type="button" [disabled]="adminBusy() || list.page >= list.totalPages" (click)="load(list.page + 1)">{{ p.t('Next') }}</button>
           </nav>
           } @else { <p role="status">No accounts match these filters.</p> }
         }
@@ -88,6 +91,7 @@ import { Account, AccountsPage, Session } from './session';
   `,
 })
 export class AccountPage implements OnInit {
+  p = inject(Preferences);
   protected readonly session = inject(Session);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

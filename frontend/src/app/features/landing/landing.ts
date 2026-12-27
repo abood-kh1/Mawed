@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HealthService } from '../../core/services/health.service';
@@ -10,6 +11,7 @@ import { Session } from '../auth/session';
   styleUrl: './landing.css',
 })
 export class Landing implements OnInit {
+  p = inject(Preferences);
   protected readonly user = inject(Session).user;
   protected readonly state = signal<'checking' | 'connected' | 'unavailable'>('checking');
 

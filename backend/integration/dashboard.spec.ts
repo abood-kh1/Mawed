@@ -1,3 +1,5 @@
+import { MongooseModule, getConnectionToken } from '@nestjs/mongoose';
+import { Connection } from 'mongoose';
 import 'dotenv/config';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,6 +16,12 @@ import { DashboardModule } from '../src/modules/dashboard/dashboard.module';
 
 jest.setTimeout(60000);
 const name = 'mawed_test_' + randomBytes(12).toString('hex');
+const mongoUrl =
+  'mongodb://mawed:' +
+  encodeURIComponent(process.env.MONGO_PASSWORD ?? '') +
+  '@127.0.0.1:27018/' +
+  name +
+  '?authSource=admin';
 const root =
   'postgresql://mawed:' +
   encodeURIComponent(process.env.POSTGRES_PASSWORD ?? '') +
@@ -42,7 +50,11 @@ beforeAll(async () => {
   await adminDb.query('CREATE DATABASE ' + name);
   created = true;
   const module = await Test.createTestingModule({
-    imports: [TypeOrmModule.forRoot(postgresOptions(root + name)), DashboardModule],
+    imports: [
+      MongooseModule.forRoot(mongoUrl),
+      TypeOrmModule.forRoot(postgresOptions(root + name)),
+      DashboardModule,
+    ],
   })
     .overrideProvider(ConfigService)
     .useValue(new ConfigService({ JWT_SECRET: randomBytes(32).toString('hex') }))
@@ -63,6 +75,7 @@ beforeAll(async () => {
   }
 });
 afterAll(async () => {
+  if (app) await app.get<Connection>(getConnectionToken()).dropDatabase();
   await app?.close();
   if (created) await adminDb.query('DROP DATABASE ' + name);
   await adminDb.destroy();

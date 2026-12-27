@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Hall, HallsService } from './halls.service';
@@ -8,14 +9,14 @@ import { BookingForm } from '../bookings/booking-form';
 @Component({
   imports: [RouterLink, HallImage, BookingForm],
   styleUrl: './halls.css',
-  template: ` <a routerLink="/halls">← All halls</a>
+  template: ` <a routerLink="/halls">{{ p.t('All halls') }}</a>
     @if (hall(); as h) {
       <article class="detail">
         <app-hall-image [url]="h.imageUrl" />
         <div class="body">
           <h1>{{ h.name }}</h1>
           <p>{{ h.address }} · {{ h.city }}</p>
-          <strong>{{ h.dailyPrice }} ILS / day</strong> · {{ h.capacity }} guests
+          <strong>{{ h.dailyPrice }} {{ p.t('ILS / day') }}</strong> · {{ h.capacity }} {{ p.t('guests') }}
           @if (h.description) {
             <p>{{ h.description }}</p>
           }
@@ -39,6 +40,7 @@ import { BookingForm } from '../bookings/booking-form';
     }`,
 })
 export class HallDetails {
+  p = inject(Preferences);
   user = inject(Session).user;
   hall = signal<Hall | null>(null);
   error = signal('');

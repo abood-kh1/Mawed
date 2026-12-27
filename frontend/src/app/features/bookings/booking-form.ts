@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -14,13 +15,13 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
   ],
   template: ` <section class="detail">
     <header>
-      <h2>Request a full day</h2>
-      <a routerLink="/bookings">My bookings</a>
+      <h2>{{ p.t('Request a full day') }}</h2>
+      <a routerLink="/bookings">{{ p.t('My bookings') }}</a>
     </header>
-    <p>Check the date and price first, then choose any extras.</p>
+    <p>{{ p.t('Check the date and price first, then choose any extras.') }}</p>
     <form [formGroup]="form" (ngSubmit)="check()">
       <label
-        >Event date<input
+        >{{ p.t('Event date') }}<input
           type="date"
           formControlName="bookingDate"
           required
@@ -28,7 +29,7 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
           [readOnly]="busy()"
       /></label>
       <label
-        >Guests<input
+        >{{ p.t('Guests') }}<input
           type="number"
           formControlName="guestCount"
           required
@@ -38,7 +39,7 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
       /></label>
       @if (options().length) {
         <div class="wide">
-          <strong>Optional services</strong>
+          <strong>{{ p.t('Optional services') }}</strong>
           @for (option of options(); track option.id) {
             <label class="option"
               ><input
@@ -47,26 +48,26 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
                 [disabled]="busy()"
                 (change)="toggle(option.id)"
               />{{ option.name }} · {{ option.price }} ILS
-              {{ option.pricingType === 'FIXED' ? 'flat fee' : 'per guest' }}</label
+              {{ p.t(option.pricingType === 'FIXED' ? 'flat fee' : 'per guest') }}</label
             >
           }
         </div>
       }
       @if (quote(); as q) {
         <div class="wide" role="status">
-          Hall · {{ q.hallPrice }} ILS
+          {{ p.t('Hall') }} · {{ q.hallPrice }} ILS
           @for (line of q.services; track $index) {
             <p>{{ line.serviceName }} × {{ line.quantity }} · {{ line.subtotal }} ILS</p>
           }
           <hr />
-          <h2>Total {{ q.totalPrice }} ILS</h2>
-          <p>The owner will review your request. The day is reserved only after confirmation.</p>
+          <h2>{{ p.t('Total') }} {{ q.totalPrice }} ILS</h2>
+          <p>{{ p.t('The owner will review your request. The day is reserved only after confirmation.') }}</p>
         </div>
         <button class="wide" type="button" [disabled]="busy()" (click)="submit()">
-          Submit request
+          {{ p.t('Submit request') }}
         </button>
       } @else {
-        <button class="wide" [disabled]="busy()">Check price and availability</button>
+        <button class="wide" [disabled]="busy()">{{ p.t('Check price and availability') }}</button>
       }
       @if (error()) {
         <p class="wide" role="alert">{{ error() }}</p>
@@ -75,6 +76,7 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
   </section>`,
 })
 export class BookingForm {
+  p = inject(Preferences);
   hall = input.required<Hall>();
   private api = inject(BookingsService);
   private router = inject(Router);
