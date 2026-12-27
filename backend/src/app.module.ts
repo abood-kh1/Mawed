@@ -1,3 +1,4 @@
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { models } from './database/documents';
 import { entities } from './database/entities';
@@ -36,6 +37,7 @@ import { HealthModule } from './modules/health/health.module';
     HealthModule,
     HallsModule,
     BookingsModule,
+    DashboardModule,
     AuthModule,
   ],
 })

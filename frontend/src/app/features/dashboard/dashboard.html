@@ -1,0 +1,84 @@
+<nav>
+  <a routerLink="/account">My account</a><a routerLink="/bookings">Bookings</a>
+  @if (user()?.role === 'OWNER') {
+    <a routerLink="/my-halls">My halls</a>
+  } @else {
+    <a routerLink="/halls">Browse halls</a>
+  }
+</nav>
+<h1>Dashboard</h1>
+@if (user(); as account) {
+  @if (summary(); as data) {
+    <div class="cards">
+      <article class="body">
+        Total bookings<strong>{{ data.totalBookings }}</strong>
+      </article>
+      @if (account.role !== 'CUSTOMER') {
+        <article class="body">
+          Total halls<strong>{{ data.totalHalls }}</strong>
+        </article>
+      }
+      @if (account.role === 'OWNER') {
+        <article class="body">
+          Active halls<strong>{{ data.activeHalls }}</strong>
+        </article>
+      }
+      @if (account.role === 'ADMIN') {
+        <article class="body">
+          Registered users<strong>{{ data.totalUsers }}</strong>
+        </article>
+        <article class="body">
+          Owners<strong>{{ data.owners }}</strong>
+        </article>
+        <article class="body">
+          Customers<strong>{{ data.customers }}</strong>
+        </article>
+      }
+    </div>
+    <h2>Booking status</h2>
+    <div class="cards">
+      @for (status of statuses; track status) {
+        <article class="body">
+          <small>{{ status }}</small
+          ><strong>{{ data.counts[status] }}</strong>
+          <meter
+            [attr.aria-label]="status"
+            [max]="data.totalBookings || 1"
+            [value]="data.counts[status]"
+          ></meter>
+        </article>
+      }
+    </div>
+    <h2>Recent bookings</h2>
+    <app-booking-table [rows]="data.recent" />
+    @if (account.role !== 'CUSTOMER') {
+      <h2>Booking report</h2>
+      <form [formGroup]="filters" (ngSubmit)="report()">
+        <label>From<input type="date" formControlName="from" [readOnly]="busy()" /></label>
+        <label>To<input type="date" formControlName="to" [readOnly]="busy()" /></label>
+        <label
+          >Status<select formControlName="status">
+            <option value="">All</option>
+            @for (status of statuses; track status) {
+              <option [disabled]="busy()">{{ status }}</option>
+            }
+          </select></label
+        >
+        <button [disabled]="busy()">Run report</button
+        ><button class="secondary" type="button" [disabled]="busy()" (click)="report(true)">
+          Export CSV
+        </button>
+      </form>
+      @if (rows(); as items) {
+        <app-booking-table [rows]="items" />
+      }
+    }
+  } @else if (!error()) {
+    <p>Loading…</p>
+  }
+} @else {
+  <a routerLink="/login">Sign in</a>
+}
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}

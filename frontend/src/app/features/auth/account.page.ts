@@ -18,7 +18,7 @@ import { Account, AccountsPage, Session } from './session';
       </header>
       <nav>
         <a routerLink="/halls">Browse halls</a>
-        @if (session.user()) { <a routerLink="/bookings">Bookings</a> }
+        @if (session.user()) { <a routerLink="/dashboard">Dashboard</a> <a routerLink="/bookings">Bookings</a> }
         @if (session.user()?.role === 'OWNER') { <a routerLink="/my-halls">My halls</a> }
       </nav>
       <h1 id="account-title">My account</h1>

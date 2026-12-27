@@ -62,6 +62,16 @@ List responses use `{items,page,limit,total,totalPages}`. Search by literal case
 
 PATCH actions need no body and return the updated booking (200). Invalid input, past dates, excess capacity and invalid services return 400. Wrong role or ownership on writes returns 403. Missing records return 404. Inactive halls, blocked or confirmed days and changes to non-pending bookings return 409.
 
+### Dashboard and Reports
+
+All three GET routes require a bearer token. Missing or invalid sessions return 401.
+
+- `/api/dashboard` returns totalBookings, counts (PENDING, CONFIRMED, CANCELLED, REJECTED) and recent (up to five booking list rows ordered by creation time descending then ID ascending). Customers see their requests. Owners see bookings for their halls and receive totalHalls and activeHalls. Admins see all bookings and receive totalHalls, totalUsers, owners and customers. Counts include inactive records unless explicitly labelled active.
+- `/api/reports/bookings` returns an array of booking list rows ordered by booking date descending then ID ascending. Owners see their halls only. Admins see all. Customers receive 403 on both report routes.
+- `/api/reports/bookings/export` returns the same selection as a UTF-8 CSV attachment named bookings.csv with date, hall, customer, guests, status and total ILS. A header is included for empty results.
+
+Both reports accept optional from and to (inclusive YYYY-MM-DD booking dates) and status (one of the four uppercase values). Invalid filters, reversed dates and extra parameters return 400.
+
 ## Planned JSON routes
 
 ### Hall Services
@@ -76,12 +86,6 @@ PATCH actions need no body and return the updated booking (200). Invalid input, 
 - `GET /api/halls/:id/availability`
 - `POST /api/halls/:id/availability/block`
 - `POST /api/halls/:id/availability/unblock`
-
-### Dashboard and Reports
-
-- `GET /api/dashboard`
-- `GET /api/reports/bookings`
-- `GET /api/reports/bookings/export`
 
 ### Notifications and Preferences
 
