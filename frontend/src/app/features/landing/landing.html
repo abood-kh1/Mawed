@@ -1,28 +1,51 @@
-<section aria-labelledby="name">
-  <img src="rings.svg" alt="" width="86" height="69" />
-  <h1 id="name">Mawed</h1>
-  <div class="arabic" lang="ar" dir="rtl">موعد</div>
-  <p>{{ p.t('Wedding hall booking') }}</p>
-  <div role="status" [attr.data-state]="state()">
-    @switch (state()) {
-      @case ('checking') {
-        Checking connection…
+<section class="hero">
+  <img src="ballroom.jpg" alt="" fetchpriority="high" />
+  <div class="copy">
+    <div class="tag">{{ p.t('Wedding hall booking') }}</div>
+    <h1>{{ p.t('Find your wedding hall') }}</h1>
+    <h2>{{ p.t('Your day starts here') }}</h2>
+    <p>{{ p.t('Compare halls, choose your date and request a full day.') }}</p>
+    <a class="btn" routerLink="/halls"
+      >{{ p.t('Browse halls') }}
+      <span aria-hidden="true">{{ p.language() === 'ar' ? '←' : '→' }}</span></a
+    >
+  </div>
+</section>
+@if (halls().length) {
+  <section>
+    <header>
+      <h2>{{ p.t('Explore halls') }}</h2>
+      <a routerLink="/halls">{{ p.t('View all') }}</a>
+    </header>
+    <div class="cards">
+      @for (h of halls(); track h.id) {
+        <app-hall-card [hall]="h" />
       }
-      @case ('connected') {
-        Backend connected
-      }
-      @case ('unavailable') {
-        Backend unavailable
-      }
+    </div>
+  </section>
+}
+<section class="steps">
+  <h2>{{ p.t('How it works') }}</h2>
+  <div class="cards">
+    @for (step of steps; track step[0]) {
+      <div>
+        <b>0{{ $index + 1 }}</b>
+        <h3>{{ p.t(step[0]) }}</h3>
+        <p>{{ p.t(step[1]) }}</p>
+      </div>
     }
   </div>
-  @if (state() === 'unavailable') {
-    <button type="button" (click)="check()">{{ p.t('Try again') }}</button>
-  }
-  <a routerLink="/halls">{{ p.t('Browse halls') }}</a>
-  @if (user()) {
-    <a routerLink="/account">{{ p.t('My account') }}</a>
-  } @else {
-    <a routerLink="/login">Sign in or register</a>
-  }
 </section>
+<div role="status" [attr.data-state]="state()">
+  @switch (state()) {
+    @case ('checking') {
+      {{ p.t('Checking connection…') }}
+    }
+    @case ('connected') {
+      {{ p.t('Backend connected') }}
+    }
+    @case ('unavailable') {
+      {{ p.t('Backend unavailable') }} <button (click)="check()">{{ p.t('Try again') }}</button>
+    }
+  }
+</div>

@@ -1,4 +1,3 @@
-<nav><a routerLink="/account">{{ p.t('My account') }}</a><a routerLink="/halls">{{ p.t('Browse halls') }}</a></nav>
 @if (user(); as account) {
   <h1>
     {{
@@ -38,7 +37,7 @@
     <div class="cards">
       @for (b of data.items; track b.id) {
         <article class="body">
-          <small>{{ p.t(b.status) }}</small>
+          <small class="badge" [attr.data-status]="b.status">{{ p.t(b.status) }}</small>
           <h2>{{ b.hall.name }}</h2>
           <p>{{ b.bookingDate }} · {{ b.guestCount }} {{ p.t('guests') }}</p>
           @if (account.role !== 'CUSTOMER') {

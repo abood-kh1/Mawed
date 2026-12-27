@@ -1,8 +1,12 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { HallForm } from './hall-form';
 import { HallInput } from './halls.service';
 
 describe('Hall form', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
+  });
   const hall = {
     name: 'Cedar',
     city: 'Hebron',

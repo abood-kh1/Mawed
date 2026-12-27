@@ -26,6 +26,24 @@ describe('Landing', () => {
     request().flush({ status: 'ok', service: 'mawed-backend' });
     fixture.detectChanges();
     expect(page.textContent).toContain('Backend connected');
+    const halls = TestBed.inject(HttpTestingController).expectOne(
+      (req) => req.url === environment.apiBaseUrl + '/halls',
+    );
+    expect(halls.request.params.get('limit')).toBe('3');
+    halls.flush({
+      items: [
+        {
+          id: 'example',
+          name: 'Rose Hall',
+          city: 'Gaza',
+          capacity: 100,
+          dailyPrice: '55.00',
+          imageUrl: null,
+        },
+      ],
+    });
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Rose Hall');
   });
 
   it('allows retry after an HTTP failure and rejects unexpected responses', () => {

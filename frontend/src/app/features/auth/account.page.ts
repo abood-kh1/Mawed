@@ -12,7 +12,7 @@ import { Account, AccountsPage, Session } from './session';
   template: `
     <section aria-labelledby="account-title">
       <header>
-        <a routerLink="/" class="home"><img src="rings.svg" width="38" height="30" alt="">{{ p.t('Mawed home') }}</a>
+        <a routerLink="/" class="home">{{ p.t('Mawed home') }}</a>
         @if (session.user()) {
           <button type="button" (click)="logout()">{{ p.t('Sign out') }}</button>
         }
@@ -26,7 +26,7 @@ import { Account, AccountsPage, Session } from './session';
       </nav>
       <h1 id="account-title">{{ p.t('My account') }}</h1>
       @if (session.user(); as user) {
-        <p>{{ user.email }} · {{ user.role }}</p>
+        <p>{{ user.email }} · {{ p.t(user.role) }}</p>
         <form [formGroup]="form" (ngSubmit)="save()">
           <label>{{ p.t('Full name') }}
             <input formControlName="fullName" autocomplete="name" maxlength="150" required [readOnly]="busy()">
@@ -37,41 +37,41 @@ import { Account, AccountsPage, Session } from './session';
           <button type="submit" [disabled]="busy()">{{ p.t('Save profile') }}</button>
         </form>
       } @else {
-        <a routerLink="/login">Sign in</a>
+        <a routerLink="/login">{{ p.t('Sign in') }}</a>
       }
       @if (notice()) { <p role="status">{{ notice() }}</p> }
       @if (error()) { <p role="alert">{{ error() }}</p> }
       @if (session.user()?.role === 'ADMIN') {
-        <h2>Manage accounts</h2>
+        <h2>{{ p.t('Manage accounts') }}</h2>
         <form class="filters" [formGroup]="filters" (ngSubmit)="apply()">
-          <label>Search name or email<input type="search" formControlName="search" maxlength="150"></label>
-          <label>Role<select formControlName="role"><option value="">All roles</option>
-            <option>CUSTOMER</option><option>OWNER</option><option>ADMIN</option></select></label>
-          <label>{{ p.t('Status') }}<select formControlName="status"><option value="">All statuses</option>
-            <option value="active">Active</option><option value="inactive">Inactive</option></select></label>
-          <label>Sort by<select formControlName="sort"><option value="">Created</option>
-            <option value="fullName">Name</option><option value="email">Email</option></select></label>
-          <label>Order<select formControlName="direction"><option value="">Descending</option>
-            <option value="ASC">Ascending</option></select></label>
-          <button type="submit" [disabled]="adminBusy()">Apply filters</button>
-          <button type="button" [disabled]="adminBusy()" (click)="filters.reset(); apply()">Reset</button>
+          <label>{{ p.t('Search name or email') }}<input type="search" formControlName="search" maxlength="150"></label>
+          <label>{{ p.t('Role') }}<select formControlName="role"><option value="">{{ p.t('All roles') }}</option>
+            <option value="CUSTOMER">{{p.t('CUSTOMER')}}</option><option value="OWNER">{{p.t('OWNER')}}</option><option value="ADMIN">{{p.t('ADMIN')}}</option></select></label>
+          <label>{{ p.t('Status') }}<select formControlName="status"><option value="">{{ p.t('All statuses') }}</option>
+            <option value="active">{{ p.t('Active') }}</option><option value="inactive">{{ p.t('Inactive') }}</option></select></label>
+          <label>{{ p.t('Sort by') }}<select formControlName="sort"><option value="">{{ p.t('Created') }}</option>
+            <option value="fullName">{{ p.t('Name') }}</option><option value="email">{{ p.t('Email') }}</option></select></label>
+          <label>{{ p.t('Order') }}<select formControlName="direction"><option value="">{{ p.t('Descending') }}</option>
+            <option value="ASC">{{ p.t('Ascending') }}</option></select></label>
+          <button type="submit" [disabled]="adminBusy()">{{ p.t('Apply filters') }}</button>
+          <button type="button" [disabled]="adminBusy()" (click)="filters.reset(); apply()">{{ p.t('Reset') }}</button>
         </form>
-        @if (adminBusy()) { <p role="status">Loading accounts…</p> }
+        @if (adminBusy()) { <p role="status">{{ p.t('Loading accounts…') }}</p> }
         @if (page(); as list) {
           @if (list.items.length) {
           <table aria-label="User accounts">
-            <thead><tr><th>Account</th><th>Role</th><th>{{ p.t('Status') }}</th><th>Action</th></tr></thead>
+            <thead><tr><th>{{ p.t('Account') }}</th><th>{{ p.t('Role') }}</th><th>{{ p.t('Status') }}</th><th>{{ p.t('Action') }}</th></tr></thead>
             <tbody>
             @for (account of list.items; track account.id) {
               <tr>
                 <td><strong>{{ account.fullName }}</strong><div>{{ account.email }}</div></td>
-                <td>{{ account.role }}</td>
-                <td>{{ account.isActive ? 'Active' : 'Inactive' }}</td>
+                <td>{{ p.t(account.role) }}</td>
+                <td>{{ p.t(account.isActive ? 'Active' : 'Inactive') }}</td>
                 <td>
                 @if (account.role !== 'ADMIN') {
                   <button type="button" [disabled]="adminBusy()" (click)="toggle(account)"
                     [attr.aria-label]="(account.isActive ? 'Deactivate ' : 'Reactivate ') + account.email">
-                    {{ account.isActive ? 'Deactivate' : 'Reactivate' }}
+                    {{ p.t(account.isActive ? 'Deactivate' : 'Reactivate') }}
                   </button>
                 }
                 </td>
@@ -84,7 +84,7 @@ import { Account, AccountsPage, Session } from './session';
             <span>{{ list.page }} of {{ list.totalPages }} · {{ list.total }} {{ list.total === 1 ? 'user' : 'users' }}</span>
             <button type="button" [disabled]="adminBusy() || list.page >= list.totalPages" (click)="load(list.page + 1)">{{ p.t('Next') }}</button>
           </nav>
-          } @else { <p role="status">No accounts match these filters.</p> }
+          } @else { <p role="status">{{ p.t('No accounts match these filters.') }}</p> }
         }
       }
     </section>

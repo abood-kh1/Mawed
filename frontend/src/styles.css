@@ -1,37 +1,260 @@
 :root {
-  --ink: #214b42;
-  --gold: #946b36;
-  --paper: #faf7ef;
+  --rose: #c17b7f;
+  --accent: #984e57;
+  --gold: #c4a05c;
+  --blush: #f5e8e4;
+  --paper: #fcfbf9;
+  --panel: #fff;
+  --ink: #3d342e;
+  --muted: #75645a;
+  --line: #e8dfd8;
+  --shadow: 0 8px 32px #67412c0e;
+  font:
+    17px/1.55 'Segoe UI',
+    Tahoma,
+    sans-serif;
   color: var(--ink);
   background: var(--paper);
-  font-family: system-ui, sans-serif;
+  accent-color: var(--accent);
 }
-
-body {
-  margin: 0;
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #221c1e;
+  --panel: #302729;
+  --ink: #fff6ec;
+  --muted: #d8c5be;
+  --accent: #efa9ae;
+  --blush: #493236;
+  --line: #59464a;
 }
-
-main {
-  display: grid;
-  place-content: center;
-  min-height: 100svh;
-  padding: 1.25rem;
+* {
   box-sizing: border-box;
 }
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #10221f;
-  --ink: #d8eee4;
-  --gold: #efc88a;
-  --panel: #1b3430;
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
-:root[data-theme="dark"] :is(article, section, form, app-booking-table, input, select, textarea, button, th) {
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+.wrap,
+main {
+  width: min(76rem, 92%);
+  margin-inline: auto;
+}
+main {
+  flex: 1;
+  padding-block: 1.7rem 4rem;
+}
+main > :not(router-outlet) {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.28;
+}
+h1 {
+  font-size: clamp(1.75rem, 4vw, 2.45rem);
+  margin-block: 0.5rem 1.4rem;
+}
+h2 {
+  font-size: 1.4rem;
+}
+p {
+  color: var(--muted);
+  margin-block: 0.65rem;
+}
+a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+button,
+.btn,
+input,
+select,
+textarea {
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  padding: 0.62rem 0.85rem;
   background: var(--panel);
   color: var(--ink);
-  border-color: #65867a;
 }
-:root[data-theme="dark"] :is(a,small) { color: var(--gold); }
-:root[data-theme="dark"] button:hover { background: #32584e; }
-:root[data-theme="dark"] [role="alert"] { color: #ffbcbc; }
-:root[dir="rtl"] :is(p,h1,h2,small) { letter-spacing: normal; }
+input:not([type='checkbox']),
+select,
+textarea {
+  width: 100%;
+  font-weight: 400;
+}
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 2rem;
+  cursor: pointer;
+  color: white;
+  background: #a45b63;
+  border-color: transparent;
+  padding: 0.65rem 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+button:hover:not(:disabled),
+.btn:hover {
+  background: #89464f;
+  color: white;
+  text-decoration: none;
+}
+button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.secondary {
+  background: var(--panel);
+  color: var(--accent);
+  border-color: var(--line);
+}
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.93rem;
+}
+label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+input[type='checkbox'] {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.surface,
+article,
+form.filters,
+app-booking-table {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1.35rem;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.body,
+form.filters {
+  padding: 1.3rem;
+}
+.body h2 {
+  margin-block: 0.55rem;
+}
+.row,
+header,
+nav,
+footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+header,
+nav,
+.row,
+.site-footer {
+  justify-content: space-between;
+}
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 1.5rem 0;
+  color: var(--muted);
+}
+.site-footer strong {
+  color: var(--accent);
+  font-size: 1.3rem;
+}
+small {
+  color: var(--muted);
+}
+.badge {
+  display: inline-block;
+  border-radius: 3rem;
+  padding: 0.25rem 0.8rem;
+  background: var(--blush);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+[data-status='CONFIRMED'] {
+  background: #e0f3e6;
+  color: #275d42;
+}
+[data-status='PENDING'] {
+  background: #fff2d9;
+  color: #76531c;
+}
+[role='alert'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+td,
+th {
+  text-align: start;
+  padding: 0.88rem;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: var(--blush);
+  font-weight: 600;
+}
+tbody tr:hover {
+  background: var(--paper);
+}
+@media (max-width: 60rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    font-size: 16px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  main {
+    padding-block: 1rem 2rem;
+  }
+  .body,
+  form.filters {
+    padding: 1rem;
+  }
+}

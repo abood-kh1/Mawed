@@ -1,13 +1,3 @@
-<nav>
-  <a routerLink="/">{{ p.t('Mawed home') }}</a>
-  @if (user()) { <a routerLink="/bookings">{{ p.t('Bookings') }}</a> }
-  @if (mine) {
-    <a routerLink="/halls">{{ p.t('Browse halls') }}</a>
-  } @else if (user()?.role === 'OWNER') {
-    <a routerLink="/my-halls">{{ p.t('My halls') }}</a>
-  }
-  <a [routerLink]="user() ? '/account' : '/login'">{{ user() ? p.t('My account') : 'Sign in' }}</a>
-</nav>
 <header>
   <h1>{{ p.t(mine ? 'My halls' : 'Wedding halls') }}</h1>
   @if (mine && user()?.role === 'OWNER' && !showForm()) {
@@ -16,19 +6,25 @@
 </header>
 @if (!mine) {
   <form class="filters" [formGroup]="filters" (ngSubmit)="apply()">
-    <label>{{ p.t('Hall name') }}<input type="search" formControlName="search" maxlength="160" /></label>
+    <label
+      >{{ p.t('Hall name') }}<input type="search" formControlName="search" maxlength="160"
+    /></label>
     <label>{{ p.t('City') }}<input formControlName="city" maxlength="100" /></label>
-    <label>{{ p.t('Min. guests') }}<input inputmode="numeric" formControlName="minCapacity" /></label>
+    <label
+      >{{ p.t('Min. guests') }}<input inputmode="numeric" formControlName="minCapacity"
+    /></label>
     <label>{{ p.t('Min. ILS') }}<input inputmode="decimal" formControlName="minPrice" /></label>
     <label>{{ p.t('Max. ILS') }}<input inputmode="decimal" formControlName="maxPrice" /></label>
     <label
-      >{{ p.t('Sort by') }}<select formControlName="sort">
+      >{{ p.t('Sort by')
+      }}<select formControlName="sort">
         <option value="dailyPrice">{{ p.t('Daily price') }}</option>
         <option value="capacity">{{ p.t('Capacity') }}</option>
       </select></label
     >
     <label
-      >{{ p.t('Order') }}<select formControlName="direction">
+      >{{ p.t('Order')
+      }}<select formControlName="direction">
         <option value="ASC">{{ p.t('Lowest first') }}</option>
         <option value="DESC">{{ p.t('Highest first') }}</option>
       </select></label
@@ -49,7 +45,7 @@
   <p role="status">{{ p.t('Please wait…') }}</p>
 }
 @if (mine && !user()) {
-  <a routerLink="/login">Sign in</a>
+  <a routerLink="/login">{{ p.t('Sign in') }}</a>
 } @else if (showForm()) {
   <app-hall-form
     [hall]="editing()"
@@ -60,29 +56,18 @@
 } @else if (page(); as result) {
   <div class="cards">
     @for (h of result.items; track h.id) {
-      <article>
-        <app-hall-image [url]="h.imageUrl" />
-        <div class="body">
-          @if (mine) {
-            <small>{{ h.isActive ? 'Active' : 'Inactive' }}</small>
-          }
-          <h2>{{ h.name }}</h2>
-          <p>{{ h.city }} · {{ h.capacity }} {{ p.t('guests') }}</p>
-          <strong>{{ h.dailyPrice }} {{ p.t('ILS / day') }}</strong>
+      <app-hall-card [hall]="h" [mine]="mine">
+        @if (mine) {
           <footer>
-            @if (mine) {
-              <button [disabled]="busy()" (click)="open(h)">{{ p.t('Edit') }}</button>
-              <button class="secondary" [disabled]="busy()" (click)="toggle(h)">
-                {{ h.isActive ? 'Deactivate' : 'Reactivate' }}
-              </button>
-            } @else {
-              <a [routerLink]="['/halls', h.id]">{{ p.t('View details →') }}</a>
-            }
+            <button [disabled]="busy()" (click)="open(h)">{{ p.t('Edit') }}</button>
+            <button class="secondary" [disabled]="busy()" (click)="toggle(h)">
+              {{ p.t(h.isActive ? 'Deactivate' : 'Reactivate') }}
+            </button>
           </footer>
-        </div>
-      </article>
+        }
+      </app-hall-card>
     } @empty {
-      <p>{{ mine ? 'You have no halls yet.' : 'No halls match your search.' }}</p>
+      <p>{{ p.t(mine ? 'You have no halls yet.' : 'No halls match your search.') }}</p>
     }
   </div>
   @if (result.totalPages > 1) {
