@@ -1,3 +1,5 @@
+import { MongooseModule, getConnectionToken } from '@nestjs/mongoose';
+import { Connection } from 'mongoose';
 import 'dotenv/config';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,6 +16,12 @@ import { BookingsModule } from '../src/modules/bookings/bookings.module';
 
 jest.setTimeout(60000);
 const name = 'mawed_test_' + randomBytes(12).toString('hex');
+const mongoUrl =
+  'mongodb://mawed:' +
+  encodeURIComponent(process.env.MONGO_PASSWORD ?? '') +
+  '@127.0.0.1:27018/' +
+  name +
+  '?authSource=admin';
 const root =
   'postgresql://mawed:' +
   encodeURIComponent(process.env.POSTGRES_PASSWORD ?? '') +
@@ -43,7 +51,11 @@ beforeAll(async () => {
   await adminDb.query('CREATE DATABASE ' + name);
   created = true;
   const module = await Test.createTestingModule({
-    imports: [TypeOrmModule.forRoot(postgresOptions(root + name)), BookingsModule],
+    imports: [
+      MongooseModule.forRoot(mongoUrl),
+      TypeOrmModule.forRoot(postgresOptions(root + name)),
+      BookingsModule,
+    ],
   })
     .overrideProvider(ConfigService)
     .useValue(new ConfigService({ JWT_SECRET: randomBytes(32).toString('hex') }))
@@ -64,6 +76,7 @@ beforeAll(async () => {
   }
 });
 afterAll(async () => {
+  if (app) await app.get<Connection>(getConnectionToken()).dropDatabase();
   await app?.close();
   if (created) await adminDb.query('DROP DATABASE ' + name);
   await adminDb.destroy();
@@ -216,4 +229,60 @@ it('serializes competing confirmations and rejects only same-day rivals', async 
   await change(winner.id, 'reject').expect(409);
   await post(body).expect(409);
   expect(await db.manager.countBy(Booking, { hallId, status: 'PENDING' })).toBe(1);
+});
+it('persists private preferences and rejects injected identities', async () => {
+  const url = '/api/preferences';
+  await api().get(url).expect(401);
+  const prefs = { theme: 'dark', language: 'en', emailNotifications: false };
+  await api().patch(url).set(auth(customer)).send(prefs).expect(200);
+  await api().get(url).set(auth(customer)).expect(200, prefs);
+  await api()
+    .get(url)
+    .set(auth(buyer))
+    .expect(200, { theme: 'light', language: 'ar', emailNotifications: true });
+  for (const data of [
+    { userId: buyer },
+    { theme: null },
+    { language: 'xx' },
+    { emailNotifications: 'false' },
+    {},
+  ])
+    await api().patch(url).set(auth(customer)).send(data).expect(400);
+});
+it('notifies both decisions and isolates read actions', async () => {
+  const url = '/api/notifications';
+  const mongo = app.get<Connection>(getConnectionToken());
+  await mongo.collection('notifications').deleteMany({});
+  const create = async (user: typeof customer) => (await post(body, user).expect(201)).body.id;
+  const id = await create(customer);
+  await create(buyer);
+  await change(await create(customer), 'reject').expect(200);
+  await change(id, 'confirm').expect(200);
+  await change(id, 'reject').expect(409);
+  const list = async (user: string) => (await api().get(url).set(auth(user)).expect(200)).body;
+  const mine = await list(customer);
+  expect(mine.unreadCount).toBe(2);
+  expect(mine.items.map((n: { type: string }) => n.type).sort()).toEqual([
+    'BOOKING_CONFIRMED',
+    'BOOKING_REJECTED',
+  ]);
+  const rival = await list(buyer);
+  expect(rival.items[0].type).toBe('BOOKING_REJECTED');
+  const read = url + '/' + mine.items[0]._id + '/read';
+  await api().patch(read).set(auth(buyer)).expect(404);
+  await api().patch(read).set(auth(customer)).expect(200);
+  expect((await list(customer)).unreadCount).toBe(1);
+  await api()
+    .patch(url + '/read-all')
+    .set(auth(customer))
+    .expect(200);
+  expect((await list(customer)).unreadCount).toBe(0);
+  expect((await list(buyer)).unreadCount).toBe(1);
+});
+it('keeps a confirmed booking when notification delivery fails', async () => {
+  const { PreferencesService } = await import('../src/modules/preferences/preferences.service');
+  const { id } = (await post(body).expect(201)).body;
+  jest.spyOn(app.get(PreferencesService), 'notify').mockRejectedValueOnce(new Error('offline'));
+  await change(id, 'confirm').expect(200);
+  expect((await db.manager.findOneByOrFail(Booking, { id })).status).toBe('CONFIRMED');
 });

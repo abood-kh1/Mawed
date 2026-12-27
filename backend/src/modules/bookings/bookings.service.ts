@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+import { PreferencesService } from '../preferences/preferences.service';
 import {
   BadRequestException,
   ConflictException,
@@ -28,7 +30,10 @@ function amount(value: bigint) {
 
 @Injectable()
 export class BookingsService {
-  constructor(private readonly bookings: BookingsRepository) {}
+  constructor(
+    private readonly bookings: BookingsRepository,
+    private readonly preferences: PreferencesService,
+  ) {}
   async list(user: User, query: BookingQuery) {
     const [items, total] = await this.bookings.list(user, query);
     const { page, limit } = query;
@@ -116,7 +121,7 @@ export class BookingsService {
   }
   async change(user: User, id: string, status: 'CONFIRMED' | 'REJECTED' | 'CANCELLED') {
     const hallId = await this.bookings.hallId(id);
-    return this.bookings.withHall(hallId, async (manager, hall) => {
+    const result = await this.bookings.withHall(hallId, async (manager, hall) => {
       const booking = await manager.findOneBy(Booking, { id, hallId });
       if (!booking) throw new NotFoundException('Booking not found');
       const allowed =
@@ -130,14 +135,23 @@ export class BookingsService {
         await this.checkDay(manager, hall, booking.bookingDate, booking.guestCount);
       booking.status = status;
       await manager.save(booking);
+      const rivals: Booking[] = [];
       if (status === 'CONFIRMED') {
-        await manager.update(
-          Booking,
-          { hallId, bookingDate: booking.bookingDate, status: 'PENDING' },
-          { status: 'REJECTED' },
-        );
+        const where = { hallId, bookingDate: booking.bookingDate, status: 'PENDING' as const };
+        rivals.push(...(await manager.findBy(Booking, where)));
+        await manager.update(Booking, where, { status: 'REJECTED' });
+        for (const rival of rivals) rival.status = 'REJECTED';
       }
-      return booking;
+      return { booking, rivals, hallName: hall.name };
     });
+    // PostgreSQL has committed. MongoDB failures must not change that outcome.
+    if (status !== 'CANCELLED') {
+      try {
+        await this.preferences.notify([result.booking, ...result.rivals], result.hallName);
+      } catch {
+        Logger.warn('Could not store booking notifications', 'BookingsService');
+      }
+    }
+    return result.booking;
   }
 }
