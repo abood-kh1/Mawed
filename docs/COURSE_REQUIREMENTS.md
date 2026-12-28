@@ -1,15 +1,15 @@
 # Mandatory course requirements
 
-These apply to the completed project. See [TASK-004 evidence](tasks/TASK-004.md) and the [framework examples](ARCHITECTURE.md).
+These apply to the completed project. See [TASK-005 evidence](tasks/TASK-005.md) and the [framework examples](ARCHITECTURE.md).
 
 ## Functional requirements
 
-| ID | Requirement | TASK-004 status |
+| ID | Requirement | TASK-005 status |
 |---|---|---|
 | F01 | A realistic application domain with identifiable users. | Defined in scope |
 | F02 | Authentication and at least three differentiated user roles, enforced server-side. | Implemented — customer accounts, owner-only hall writes and admin-only user management |
-| F03 | At least seven meaningful functional modules in the main navigation. | Partial — halls and account links |
-| F04 | Complete CRUD operations for relevant business entities. | Partial — halls with logical deletion |
+| F03 | At least seven meaningful functional modules in the main navigation. | Partial — halls, hall services and account links |
+| F04 | Complete CRUD operations for relevant business entities. | Partial — halls and hall services with logical deletion |
 | F05 | Meaningful use of both SQL and NoSQL databases. | Partial — schemas, seed and real tests. Application workflows pending |
 | F06 | At least two advanced operations, including one bulk operation. | Planned |
 | F07 | A meaningful business process involving computation or processing and persistent output. | Planned |
@@ -17,12 +17,12 @@ These apply to the completed project. See [TASK-004 evidence](tasks/TASK-004.md)
 | F09 | Two external cloud integrations: one outbound action and one inbound data retrieval. | Planned |
 | F10 | Responsive mobile-friendly layouts. | Partial — landing, accounts and halls |
 | F11 | A dashboard based on application data. | Planned |
-| F12 | Client-side and server-side input validation with useful feedback. | Partial — registration, profile and hall forms |
+| F12 | Client-side and server-side input validation with useful feedback. | Partial — registration, profile, hall and service forms |
 | F13 | A user profile and at least three functional user-level customizations. | Partial — profile edits implemented. Preference workflows pending |
 
 ## Framework requirements
 
-| ID | Requirement | TASK-004 status |
+| ID | Requirement | TASK-005 status |
 |---|---|---|
 | W01 | Recommended framework project structure. | Implemented — Angular and Nest modules |
 | W02 | Separation of presentation, business logic, data access, and configuration. | Partial — config, persistence and presentation |
@@ -46,7 +46,7 @@ These apply to the completed project. See [TASK-004 evidence](tasks/TASK-004.md)
 
 ## Final deliverables
 
-| ID | Requirement | TASK-004 status |
+| ID | Requirement | TASK-005 status |
 |---|---|---|
 | D01 | Publicly deployed cloud application. | Planned |
 | D02 | Complete source-code repository. | Partial — local foundation |

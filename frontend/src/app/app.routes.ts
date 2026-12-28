@@ -3,6 +3,11 @@ import { Router, Routes } from '@angular/router';
 import { Session } from './features/auth/session';
 import { Landing } from './features/landing/landing';
 
+const ownerOnly = () => {
+  const user = inject(Session).user();
+  return user?.role === 'OWNER' || inject(Router).parseUrl(user ? '/halls' : '/login');
+};
+
 export const routes: Routes = [
   {
     path: 'halls',
@@ -15,13 +20,14 @@ export const routes: Routes = [
   {
     path: 'my-halls',
     data: { mine: true },
-    canActivate: [
-      () => {
-        const user = inject(Session).user();
-        return user?.role === 'OWNER' || inject(Router).parseUrl(user ? '/halls' : '/login');
-      },
-    ],
+    canActivate: [ownerOnly],
     loadComponent: () => import('./features/halls/halls.page').then((m) => m.HallsPage),
+  },
+  {
+    path: 'my-halls/:id/services',
+    canActivate: [ownerOnly],
+    loadComponent: () =>
+      import('./features/hall-services/hall-services.page').then((m) => m.HallServicesPage),
   },
   { path: '', pathMatch: 'full', component: Landing },
   {

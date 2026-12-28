@@ -8,6 +8,7 @@ import { RequestLoggerMiddleware } from './common/middleware/request-logger.midd
 import { validateEnvironment } from './config/environment';
 import { postgresOptions } from './database/postgres';
 import { AuthModule } from './modules/auth/auth.module';
+import { HallServicesModule } from './modules/hall-services/hall-services.module';
 import { HallsModule } from './modules/halls/halls.module';
 import { HealthModule } from './modules/health/health.module';
 
@@ -34,6 +35,7 @@ import { HealthModule } from './modules/health/health.module';
     MongooseModule.forFeature(models),
     HealthModule,
     HallsModule,
+    HallServicesModule,
     AuthModule,
   ],
 })

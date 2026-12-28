@@ -38,7 +38,19 @@ Create requires trimmed nonempty name (160), city (100), address (300), capacity
 
 #### Ownership for Hall Services and Availability
 
-Use the same AuthGuard and RolesGuard. Derive the caller ID from CurrentUser. Require OWNER for management and compare hall.ownerId with user.id after acquiring lockHall on the transaction manager. Look up a service's parent hall on the server. For availability changes check the current hall and booking state under that same lock. Return 401 for missing or expired credentials, 403 for other roles or owners and 404 for missing halls. ADMIN has public read access only. Inactive halls stay manageable by their owner. Public child reads must check parent visibility. The following child endpoints are still planned.
+Use the same AuthGuard and RolesGuard. Derive the caller ID from CurrentUser. Require OWNER for management and compare hall.ownerId with user.id after acquiring lockHall on the transaction manager. Look up a service's parent hall on the server. For availability changes check the current hall and booking state under that same lock. Return 401 for missing or expired credentials, 403 for other roles or owners and 404 for missing halls. ADMIN has public read access only. Inactive halls stay manageable by their owner. Public child reads must check parent visibility. Hall Services below follows this contract. Availability is still planned.
+
+### Hall Services
+
+| Request | Access and result |
+|---|---|
+| `GET /api/halls/:id/services` | Public, active services of an active hall. 404 for a missing or inactive hall |
+| `GET /api/halls/:id/services/mine` | Owning OWNER, `{hall:{id,name,isActive},items}` including inactive services |
+| `POST /api/halls/:id/services` | Owning OWNER, 201 with the new active service |
+| `PATCH /api/services/:id` | Owning OWNER, 200 with the updated service. Send `{"isActive":true}` to reactivate |
+| `DELETE /api/services/:id` | Owning OWNER, 200 with the inactive service. Keeps the row and booking history |
+
+Services are sorted by name then id and are not paged. Create requires trimmed nonempty name (160), price (non-negative decimal string, up to 12 whole digits and two fractional digits) and pricingType (`FIXED` or `PER_GUEST`). Description (1000) is optional and accepts null. PATCH accepts a nonempty subset plus optional boolean isActive. A service cannot move to another hall. Unknown fields and malformed UUIDs return 400.
 
 ## Planned JSON routes
 
@@ -51,13 +63,6 @@ Use the same AuthGuard and RolesGuard. Derive the caller ID from CurrentUser. Re
 - `PATCH /api/bookings/:id/confirm`
 - `PATCH /api/bookings/:id/reject`
 - `PATCH /api/bookings/:id/cancel`
-
-### Hall Services
-
-- `GET /api/halls/:id/services`
-- `POST /api/halls/:id/services`
-- `PATCH /api/services/:id`
-- `DELETE /api/services/:id`
 
 ### Availability
 

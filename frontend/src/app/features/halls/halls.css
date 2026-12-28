@@ -105,6 +105,9 @@ app-hall-image {
   max-width: 45rem;
   margin: 1.5rem auto;
 }
+.detail section {
+  margin-top: 1.75rem;
+}
 .detail app-hall-image {
   height: clamp(12rem, 35vw, 23rem);
 }

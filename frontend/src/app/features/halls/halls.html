@@ -71,6 +71,7 @@
           <footer>
             @if (mine) {
               <button [disabled]="busy()" (click)="open(h)">Edit</button>
+              <a [routerLink]="['/my-halls', h.id, 'services']">Services</a>
               <button class="secondary" [disabled]="busy()" (click)="toggle(h)">
                 {{ h.isActive ? 'Deactivate' : 'Reactivate' }}
               </button>
