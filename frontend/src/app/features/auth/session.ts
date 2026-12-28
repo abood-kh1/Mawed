@@ -81,7 +81,7 @@ export class Session {
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const api = new URL(environment.apiBaseUrl, location.origin);
   const url = new URL(request.url, location.origin);
-  const dashboardRequest = ['/dashboard', '/reports/bookings', '/reports/bookings/export']
+  const dashboardRequest = ['/integrations/geocode', '/dashboard', '/reports/bookings', '/reports/bookings/export']
     .some(path => url.pathname === api.pathname + path);
   const personal = url.pathname === api.pathname + '/preferences' ||
     url.pathname === api.pathname + '/notifications' || url.pathname.startsWith(api.pathname + '/notifications/');
