@@ -14,11 +14,11 @@ These apply to the completed project. See [TASK-008 evidence](tasks/TASK-008.md)
 | F06 | At least two advanced operations, including one bulk operation. | Partial — confirmation rejects competing requests in bulk. Availability management pending |
 | F07 | A meaningful business process involving computation or processing and persistent output. | Implemented — full-day pricing and saved booking snapshots |
 | F08 | Search, filtering, sorting, and pagination. | Implemented for bookings, halls and admin users |
-| F09 | Two external cloud integrations: one outbound action and one inbound data retrieval. | Planned |
+| F09 | Two external cloud integrations: one outbound action and one inbound data retrieval. | Implemented — [live verification](tasks/TASK-010.md) of Resend test email acceptance and Geoapify location retrieval. |
 | F10 | Responsive mobile-friendly layouts. | Partial — landing, accounts, halls, bookings and dashboard |
 | F11 | A dashboard based on application data. | Implemented — role-specific PostgreSQL aggregates, recent requests and filtered booking reports with CSV export |
 | F12 | Client-side and server-side input validation with useful feedback. | Partial — registration, profile, hall and booking forms |
-| F13 | A user profile and at least three functional user-level customizations. | Implemented — profile edits, theme, language and email preference. Delivery deferred to TASK-010 |
+| F13 | A user profile and at least three functional user-level customizations. | Implemented — profile edits, theme, language and email preference. Decision email uses the stored preference |
 
 ## Framework requirements
 

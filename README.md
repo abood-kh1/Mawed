@@ -104,3 +104,9 @@ Open [Sign in](http://localhost:4200/login). Register as a Customer or Hall Owne
 For admin access, use `demo0@example.test` and the private password chosen when seeding fresh storage. Existing seed users retain their original password. Under My account, admins can search names and emails, filter by role and status, sort, page through users and deactivate or reactivate non-admin accounts. Public registration cannot create an admin. Keep fixture credentials private and local.
 
 Sign-in tokens expire in 30 minutes and are held in memory, so reload and sign-out clear the browser session. An inactive user is denied on every protected request. There is no token store or refresh flow. Changing account status invalidates earlier tokens permanently. Each API process accepts ten login attempts per IP per fixed minute window. Review proxy configuration, HTTPS and production credentials before deployment. See [API contracts](docs/API_CONTRACTS.md).
+
+## Optional cloud integrations
+
+Set GEOAPIFY_API_KEY for location search and RESEND_API_KEY plus RESEND_FROM for booking decision email in backend/.env. Keep existing settings and restart Nest. Unconfigured services leave manual hall entry and in-app notifications available. Once configured, booking decisions can send real emails. Use approved recipients only.
+
+See [TASK-010](docs/tasks/TASK-010.md) for setup, separate live checks, the course demonstration and verification status.
