@@ -2,6 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 
+export interface LocationResult {
+  name: string;
+  formattedAddress: string;
+  latitude: number;
+  longitude: number;
+}
 export interface HallInput {
   name: string;
   city: string;
@@ -31,6 +37,11 @@ export class HallsService {
   list(mine: boolean, page: number, filters: Record<string, string>) {
     return this.http.get<HallPage>(this.url + (mine ? '/mine' : ''), {
       params: { page, ...filters },
+    });
+  }
+  geocode(q: string) {
+    return this.http.get<LocationResult[]>(environment.apiBaseUrl + '/integrations/geocode', {
+      params: { q },
     });
   }
   detail(id: string) {

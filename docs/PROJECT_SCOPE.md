@@ -57,8 +57,8 @@ Do not introduce:
 - Generic enterprise abstractions.
 - Nx or Turborepo.
 
-## Provisional integrations
+## External integrations
 
-Booking status email (provisionally Resend) and inbound geocoding for hall locations require provider approval. No accounts or keys are configured.
+The owner approved Resend for booking decisions and Geoapify for hall location search. See [TASK-010](tasks/TASK-010.md) for optional setup and live checks.
 
 Only the shell, health flow and infrastructure are in TASK-001.

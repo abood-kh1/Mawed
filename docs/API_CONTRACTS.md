@@ -77,10 +77,16 @@ Both reports accept optional from and to (inclusive YYYY-MM-DD booking dates) an
 All routes require authentication (401 without a valid active session). Each uses the current user ID from the guard. Success returns 200.
 
 - GET /api/preferences returns theme (light or dark), language (ar or en) and emailNotifications (boolean). Creates defaults light, ar and true on first access.
-- PATCH /api/preferences accepts a nonempty subset of those fields and returns the saved settings. Invalid values, nulls and extra fields including userId return 400. Email delivery is deferred to TASK-010.
+- PATCH /api/preferences accepts a nonempty subset of those fields and returns the saved settings. Invalid values, nulls and extra fields including userId return 400. TASK-010 checks this setting before sending decision emails.
 - GET /api/notifications returns {items, unreadCount}, newest first. Items include _id, type, title, message, isRead, createdAt and optional data. BOOKING_CONFIRMED and BOOKING_REJECTED carry data.bookingId.
 - PATCH /api/notifications/read-all marks unread items for the caller and returns {updated} with the modified count.
 - PATCH /api/notifications/:id/read marks one item and returns it. Malformed ObjectId returns 400. Missing or foreign records return 404. Both read actions need no request body.
+
+### Integrations
+
+GET /api/integrations/geocode?q=Hebron requires an OWNER bearer token (401 without authentication, 403 for other roles). Pass a trimmed city or address of 2–200 characters containing a letter and no control characters. Invalid or extra fields return 400. The server forwards text to Geoapify and returns a JSON array of up to five objects with name, formattedAddress, latitude and longitude. No matches returns an empty array. Missing configuration returns 503, provider or invalid response 502 and timeout 504. Search does not modify a hall. Save selected coordinates through the existing hall routes.
+
+Resend has no client-facing endpoint. Confirmation and rejection can trigger localized email after commit. Existing booking responses are unchanged. See [setup and checks](tasks/TASK-010.md).
 
 ## Planned JSON routes
 
@@ -96,10 +102,6 @@ All routes require authentication (401 without a valid active session). Each use
 - `GET /api/halls/:id/availability`
 - `POST /api/halls/:id/availability/block`
 - `POST /api/halls/:id/availability/unblock`
-
-### Integrations
-
-- `GET /api/integrations/geocode`
 
 Keep static routes before parameterized ID routes.
 

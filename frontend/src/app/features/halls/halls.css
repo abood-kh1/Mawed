@@ -71,3 +71,6 @@ strong {
     grid-template-columns: 1fr;
   }
 }
+
+.location { display: grid; gap: .65rem; justify-items: start; min-width: 0; }
+.location button { text-align: start; overflow-wrap: anywhere; }

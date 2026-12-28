@@ -1,3 +1,4 @@
+import { IntegrationsService } from '../integrations/integrations.service';
 import { Logger } from '@nestjs/common';
 import { PreferencesService } from '../preferences/preferences.service';
 import {
@@ -33,6 +34,7 @@ export class BookingsService {
   constructor(
     private readonly bookings: BookingsRepository,
     private readonly preferences: PreferencesService,
+    private readonly integrations: IntegrationsService,
   ) {}
   async list(user: User, query: BookingQuery) {
     const [items, total] = await this.bookings.list(user, query);
@@ -151,6 +153,11 @@ export class BookingsService {
       } catch {
         Logger.warn('Could not store booking notifications', 'BookingsService');
       }
+      await Promise.all(
+        [result.booking, ...result.rivals].map((row) =>
+          this.integrations.sendDecision(row, result.hallName),
+        ),
+      );
     }
     return result.booking;
   }

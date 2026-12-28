@@ -45,6 +45,12 @@ const input = {
 const api = () => request(app.getHttpServer());
 const token = (id: string) => 'Bearer ' + app.get(JwtService).sign({ version: 0 }, { subject: id });
 const path = '/api/bookings';
+const config = new ConfigService({
+  JWT_SECRET: randomBytes(32).toString('hex'),
+  RESEND_API_KEY: '',
+  RESEND_FROM: '',
+  GEOAPIFY_API_KEY: '',
+});
 
 beforeAll(async () => {
   await adminDb.initialize();
@@ -58,7 +64,7 @@ beforeAll(async () => {
     ],
   })
     .overrideProvider(ConfigService)
-    .useValue(new ConfigService({ JWT_SECRET: randomBytes(32).toString('hex') }))
+    .useValue(config)
     .compile();
   app = module.createNestApplication();
   configureHttp(app, []);
@@ -285,4 +291,106 @@ it('keeps a confirmed booking when notification delivery fails', async () => {
   jest.spyOn(app.get(PreferencesService), 'notify').mockRejectedValueOnce(new Error('offline'));
   await change(id, 'confirm').expect(200);
   expect((await db.manager.findOneByOrFail(Booking, { id })).status).toBe('CONFIRMED');
+});
+
+describe('external services', () => {
+  const url = '/api/integrations/geocode';
+  const search = (q: string) => api().get(url).query({ q }).set(auth(owner));
+  const prefs = (id: string, language: string, emailNotifications = true) =>
+    api()
+      .patch('/api/preferences')
+      .set(auth(id))
+      .send({ language, emailNotifications })
+      .expect(200);
+  beforeEach(() => {
+    jest.spyOn(global, 'fetch').mockRejectedValue(new Error('Unexpected provider call'));
+    jest
+      .spyOn(config, 'get')
+      .mockImplementation((key) => (key === 'RESEND_FROM' ? 'sender@example.test' : 'test-key'));
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+  it('restricts geocoding and validates queries before calling Geoapify', async () => {
+    await api().get(url).expect(401);
+    for (const id of [customer, admin])
+      await api().get(url).query({ q: 'Hebron' }).set(auth(id)).expect(403);
+    for (const q of [' ', 'a', '12', 'a'.repeat(201)]) await search(q).expect(400);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('normalizes coordinates and handles no matches', async () => {
+    const mock = jest.mocked(fetch);
+    mock.mockResolvedValueOnce(
+      Response.json({
+        results: [{ city: 'Hebron', formatted: 'Hebron, Palestine', lat: 31.5, lon: 35.1 }],
+      }),
+    );
+    await search(' الخليل ').expect(200, [
+      { name: 'Hebron', formattedAddress: 'Hebron, Palestine', latitude: 31.5, longitude: 35.1 },
+    ]);
+    expect(new URL(String(mock.mock.calls[0][0])).searchParams.get('text')).toBe('الخليل');
+    mock.mockResolvedValueOnce(Response.json({ results: [] }));
+    await search('Unknown').expect(200, []);
+  });
+  it('handles missing setup, invalid data, timeouts and provider errors', async () => {
+    jest.mocked(config.get).mockReturnValueOnce('');
+    await search('Hebron').expect(503);
+    jest.mocked(fetch).mockResolvedValueOnce(Response.json({ results: [{ lat: 92 }] }));
+    await search('Hebron').expect(502);
+    jest.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 429 }));
+    await search('Hebron').expect(502);
+    jest.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(AbortSignal.abort());
+    await search('Hebron').expect(504);
+  });
+  it('emails the confirmed customer and rejected rival after commit, only once', async () => {
+    await prefs(customer, 'en');
+    await prefs(buyer, 'ar');
+    const win = (await post(body).expect(201)).body.id;
+    const lose = (await post(body, buyer).expect(201)).body.id;
+    const observed: string[] = [];
+    jest.mocked(fetch).mockImplementation(async (_, init) => {
+      const headers = new Headers(init?.headers);
+      const id = headers.get('Idempotency-Key')!.split('/')[1];
+      const row = await db.manager.findOneByOrFail(Booking, { id });
+      observed.push(id + row.status);
+      return Response.json({ id: 'accepted' });
+    });
+    await change(win, 'confirm').expect(200);
+    await change(win, 'confirm').expect(409);
+    expect(observed.sort()).toEqual([win + 'CONFIRMED', lose + 'REJECTED'].sort());
+    const messages = jest.mocked(fetch).mock.calls.map(([url, init]) => {
+      expect(url).toBe('https://api.resend.com/emails');
+      return JSON.parse(String(init?.body));
+    });
+    expect(messages).toContainEqual(
+      expect.objectContaining({
+        to: [customer + '@example.test'],
+        text: 'Booking confirmed\nOlive Hall\n2099-03-10',
+      }),
+    );
+    expect(messages).toContainEqual(
+      expect.objectContaining({
+        to: [buyer + '@example.test'],
+        text: 'تم رفض الحجز\nOlive Hall\n2099-03-10',
+      }),
+    );
+  });
+  it('honors opt-out and keeps rejection and in-app notice after email failure', async () => {
+    await prefs(customer, 'en', false);
+    await change((await post(body)).body.id, 'reject').expect(200);
+    expect(fetch).not.toHaveBeenCalled();
+    await prefs(customer, 'en');
+    const id = (await post(body)).body.id;
+    jest.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 500 }));
+    await change(id, 'reject').expect(200);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(jest.mocked(fetch).mock.calls[0][1]?.body)).text).toContain(
+      'Booking rejected',
+    );
+    expect((await db.manager.findOneByOrFail(Booking, { id })).status).toBe('REJECTED');
+    const inbox = await api().get('/api/notifications').set(auth(customer)).expect(200);
+    expect(
+      inbox.body.items.some((n: { data: { bookingId: string } }) => n.data.bookingId === id),
+    ).toBe(true);
+  });
 });

@@ -1,7 +1,7 @@
 import { Preferences } from '../preferences/preferences';
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Hall, HallInput } from './halls.service';
+import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
 
 @Component({
   selector: 'app-hall-form',
@@ -27,6 +27,30 @@ import { Hall, HallInput } from './halls.service';
     <label class="wide"
       >{{ p.t('Image URL (optional)') }}<input type="url" formControlName="imageUrl"
     /></label>
+    <div class="wide location">
+      <button type="button" class="secondary" (click)="search()" [disabled]="busy() || searching()">
+        {{ p.t(searching() ? 'Searching…' : 'Find coordinates') }}
+      </button>
+      <small
+        >{{ p.t('Search by city or address using') }}
+        <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer"
+          >Powered by Geoapify</a
+        >
+        ·
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+          >© OpenStreetMap contributors</a
+        ></small
+      >
+      @if (message()) {
+        <p role="status">{{ p.t(message()) }}</p>
+      }
+      @for (place of places(); track $index) {
+        <button type="button" class="secondary" [disabled]="busy()" (click)="choose(place)">
+          {{ place.name }} · {{ place.formattedAddress }} ({{ place.latitude }},
+          {{ place.longitude }})
+        </button>
+      }
+    </div>
     <label
       >{{ p.t('Latitude (optional)')
       }}<input type="number" step="any" min="-90" max="90" formControlName="latitude"
@@ -62,6 +86,41 @@ export class HallForm implements OnInit {
     latitude: null as number | null,
     longitude: null as number | null,
   });
+  private halls = inject(HallsService);
+  places = signal<LocationResult[]>([]);
+  searching = signal(false);
+  message = signal('');
+  search() {
+    const { city, address } = this.form.getRawValue();
+    const query = [address.trim(), city.trim()].filter(Boolean).join(', ');
+    this.places.set([]);
+    if (query.length < 2 || query.length > 200 || !/\p{L}/u.test(query)) {
+      this.message.set('Enter a city or address (2–200 characters).');
+      return;
+    }
+    this.message.set('');
+    this.searching.set(true);
+    this.halls.geocode(query).subscribe({
+      next: (places) => {
+        this.searching.set(false);
+        this.places.set(places);
+        this.message.set(
+          places.length
+            ? 'Choose a location to fill the coordinates.'
+            : 'No results. Enter coordinates manually.',
+        );
+      },
+      error: () => {
+        this.searching.set(false);
+        this.message.set('Location search unavailable. Enter coordinates manually.');
+      },
+    });
+  }
+  choose(place: LocationResult) {
+    this.form.patchValue({ latitude: place.latitude, longitude: place.longitude });
+    this.places.set([]);
+    this.message.set('Coordinates updated. Save the hall to keep them.');
+  }
   ngOnInit() {
     const h = this.hall();
     if (h)
