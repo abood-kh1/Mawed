@@ -5,6 +5,16 @@ export function databaseUrl(value: unknown, key: 'POSTGRES_URL' | 'MONGO_URL') {
     key === 'POSTGRES_URL' ? ['postgres:', 'postgresql:'] : ['mongodb:', 'mongodb+srv:'];
   if (typeof value === 'string' && URL.canParse(value)) {
     const url = new URL(value);
+    if (key === 'MONGO_URL' && protocols.includes(url.protocol) && url.hostname) {
+      if (url.pathname.length <= 1)
+        throw Object.assign(new Error('MONGO_URL requires a database name'), {
+          code: 'MISSING_DB',
+        });
+      if (/^%3c(db_password|password|dbpassword)%3e$/i.test(url.password))
+        throw Object.assign(new Error('MONGO_URL contains a password placeholder'), {
+          code: 'PASSWORD_PLACEHOLDER',
+        });
+    }
     if (protocols.includes(url.protocol) && url.hostname && url.pathname.length > 1) return value;
   }
   throw new Error(`Invalid ${key}. Provide a connection URL with a database name.`);
