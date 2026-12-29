@@ -10,7 +10,7 @@ const email = ({ value }: { value: unknown }) => typeof value === 'string' ? val
 const namePattern = /^[^\p{Cc}]+$/u;
 const phonePattern = /^(?=.*\p{Nd})\+?[\p{Nd} ()-]+$/u;
 
-class EmailDto {
+export class EmailDto {
   @ApiProperty({ format: 'email', maxLength: 254 })
   @Transform(email) @IsEmail() @MaxLength(254) email!: string;
 }
@@ -101,4 +101,15 @@ export class UsersPageDto {
   @ApiProperty() limit!: number;
   @ApiProperty() total!: number;
   @ApiProperty() totalPages!: number;
+}
+
+export class GoogleDto {
+  @IsString() @Length(1, 8192) credential!: string;
+  @ValidateIf((_, value) => value !== undefined)
+  @IsIn(['CUSTOMER','OWNER']) role?: 'CUSTOMER' | 'OWNER';
+}
+
+export class ResetDto {
+  @IsString() @Matches(/^[A-Za-z0-9_-]{43}$/) token!: string;
+  @IsString() @Length(12,128) @Matches(/\S/) password!: string;
 }

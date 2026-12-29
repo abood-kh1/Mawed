@@ -44,6 +44,11 @@ export class AuthService {
     const user = await this.users.findForLogin(email);
     const valid = await this.passwords.verify(password, user?.passwordHash);
     if (!valid || !user?.isActive) throw new UnauthorizedException('Invalid email or password');
+    return this.issueSession(user);
+  }
+
+  async issueSession(user: User): Promise<SessionDto> {
+    if (!user.isActive) throw new UnauthorizedException();
     const accessToken = await this.jwt.signAsync({ version: user.tokenVersion }, { subject: user.id });
     return { accessToken, tokenType: 'Bearer', expiresIn: TOKEN_TTL_SECONDS, user: userView(user) };
   }
