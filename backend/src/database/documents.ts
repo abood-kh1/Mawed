@@ -76,10 +76,13 @@ export function documents(c: Connection) {
     logs: c.model('Activity', activities),
   };
 }
-export async function ensureIndexes(c: Connection) {
+export async function ensureIndexes(c: Connection, stage?: (value: string) => void) {
   for (const model of Object.values(documents(c))) {
+    stage?.('createIndexes:' + model.collection.name);
     await model.createIndexes();
+    stage?.('listIndexes:' + model.collection.name);
     const indexes = await model.listIndexes();
+    stage?.('verifyIndexes:' + model.collection.name);
     for (const [key, opts] of model.schema.indexes()) {
       if (
         !indexes.some(
