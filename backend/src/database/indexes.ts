@@ -3,29 +3,69 @@ import { Connection, createConnection } from 'mongoose';
 import { databaseUrl } from '../config/environment';
 import { ensureIndexes } from './documents';
 
-// Driver messages and stacks can contain connection details. Only log known identifiers.
+// Only known identifiers are logged; messages, stacks, topology hosts and URIs are not.
+const errorTypes = new Set([
+  'Error', 'TypeError', 'MongoError', 'MongoServerError', 'MongoNetworkError',
+  'MongoNetworkTimeoutError', 'MongoServerSelectionError', 'MongooseServerSelectionError',
+  'MongoParseError', 'MongoInvalidArgumentError', 'MongoCompatibilityError',
+  'MongoAuthenticationError', 'MongoSystemError', 'MongoTimeoutError',
+  'MongoWriteConcernError', 'MongoBulkWriteError',
+]);
+const knownCodes = new Set([
+  'MISSING_DB', 'PASSWORD_PLACEHOLDER', 'ENOTFOUND', 'ENODATA', 'ECONNREFUSED',
+  'ECONNRESET', 'ETIMEOUT', 'ETIMEDOUT', 'EAI_AGAIN', 'ESERVFAIL', 'EHOSTUNREACH',
+  'ENETUNREACH', 'CERT_HAS_EXPIRED', 'ERR_TLS_CERT_ALTNAME_INVALID',
+  'SELF_SIGNED_CERT_IN_CHAIN', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+  'ERR_SSL_WRONG_VERSION_NUMBER', 'ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR',
+  'ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE', 'ERR_SSL_CERTIFICATE_VERIFY_FAILED',
+]);
+const stages = new Set(['configuration', 'connect', 'close']);
+for (const collection of ['user_preferences', 'notifications', 'activity_logs'])
+  for (const operation of ['createIndexes', 'listIndexes', 'verifyIndexes'])
+    stages.add(operation + ':' + collection);
+
+function identifier(error: Error) {
+  const type = errorTypes.has(error.name) ? error.name : 'Error';
+  const code = 'code' in error ? error.code : undefined;
+  return {
+    type,
+    code: Number.isSafeInteger(code) || (typeof code === 'string' && knownCodes.has(code))
+      ? String(code)
+      : 'unknown',
+  };
+}
+
 export function safeFailure(stage: string, error: unknown) {
-  const type =
-    error instanceof Error && /^(Mongo(ose)?[A-Za-z]*Error|TypeError|Error)$/.test(error.name)
-      ? error.name
-      : 'Error';
-  const code = error instanceof Error && 'code' in error ? error.code : undefined;
-  const known = [
-    'MISSING_DB',
-    'PASSWORD_PLACEHOLDER',
-    'ENOTFOUND',
-    'ECONNREFUSED',
-    'ECONNRESET',
-    'ETIMEOUT',
-    'ETIMEDOUT',
-    'EAI_AGAIN',
-    'ESERVFAIL',
-    'CERT_HAS_EXPIRED',
-    'ERR_TLS_CERT_ALTNAME_INVALID',
-  ];
-  const safeCode =
-    Number.isInteger(code) || (typeof code === 'string' && known.includes(code)) ? code : 'unknown';
-  return `MongoDB index initialization failed stage=${stage} type=${type} code=${safeCode}`;
+  const primary = error instanceof Error ? identifier(error) : { type: 'Error', code: 'unknown' };
+  const queue: unknown[] = [error];
+  const seen = new Set<object>();
+  const details = new Set<string>();
+  let code = primary.code;
+  // Mongoose wraps the driver's selection failure in a topology description.
+  // Follow only these known fields and inspect server values, never their host keys.
+  // A bound and a visited set also prevent cycles or oversized diagnostics.
+  for (let i = 0; i < queue.length && i < 40; i++) {
+    const value = queue[i];
+    if (!value || typeof value !== 'object' || seen.has(value)) continue;
+    seen.add(value);
+    if (value instanceof Error && value !== error) {
+      const cause = identifier(value);
+      if (code === 'unknown' && cause.code !== 'unknown') code = cause.code;
+      details.add(cause.type + ':' + cause.code);
+    }
+    const node = value as { cause?: unknown; reason?: unknown; error?: unknown; servers?: unknown };
+    queue.push(node.cause, node.reason, node.error);
+    if (node.servers instanceof Map) {
+      let count = 0;
+      for (const server of node.servers.values()) {
+        if (count++ >= 12) break;
+        queue.push(server);
+      }
+    }
+  }
+  const safeStage = stages.has(stage) ? stage : 'unknown';
+  const causes = details.size ? ' causes=' + [...details].slice(0, 12).join(',') : '';
+  return `MongoDB index initialization failed stage=${safeStage} type=${primary.type} code=${code}${causes}`;
 }
 
 async function main() {
@@ -34,7 +74,8 @@ async function main() {
   try {
     const uri = databaseUrl(process.env.MONGO_URL, 'MONGO_URL');
     stage = 'connect';
-    c = await createConnection(uri).asPromise();
+    c = createConnection(uri);
+    await c.asPromise();
     await ensureIndexes(c, (step) => {
       stage = step;
     });
