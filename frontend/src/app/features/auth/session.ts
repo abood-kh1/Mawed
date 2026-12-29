@@ -36,6 +36,16 @@ export class Session {
     }));
   }
 
+  google(credential:string,role?:'CUSTOMER'|'OWNER',link=false) {
+    const path = link ? '/auth/google/link' : '/auth/google';
+    return this.http.post<{user:Account;accessToken:string}>(environment.apiBaseUrl+path,{credential,role})
+      .pipe(tap(result=>{
+        if(link) return;
+        this.bearer=result.accessToken;
+        this.account.set(result.user);
+      }));
+  }
+
   register(fullName: string, email: string, password: string, role: 'CUSTOMER' | 'OWNER', phone?: string) {
     return this.http.post<Account>(environment.apiBaseUrl + '/auth/register', {
       fullName, email, password, role, phone,
@@ -83,7 +93,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const url = new URL(request.url, location.origin);
   const dashboardRequest = ['/integrations/geocode', '/dashboard', '/reports/bookings', '/reports/bookings/export']
     .some(path => url.pathname === api.pathname + path);
-  const personal = url.pathname === api.pathname + '/preferences' ||
+  const personal = url.pathname === api.pathname + '/auth/google/link' || url.pathname === api.pathname + '/preferences' ||
     url.pathname === api.pathname + '/notifications' || url.pathname.startsWith(api.pathname + '/notifications/');
   const users = api.pathname + '/users';
   const bookings = api.pathname + '/bookings';

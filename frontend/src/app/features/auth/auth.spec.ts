@@ -25,11 +25,14 @@ describe('Account pages', () => {
     harness = await RouterTestingHarness.create();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match(api + '/auth/google/config').filter(req=>!req.cancelled).forEach(req=>req.flush({clientId:null}));
+    http.verify();
+  });
 
   const page = () => harness.routeNativeElement!;
   function fill(name: string, value: string) {
-    const field = page().querySelector<HTMLInputElement>('[formControlName="' + name + '"]')!;
+    const field = page().querySelector<HTMLInputElement>('[formControlName="' + name + '"], #' + name)!;
     field.value = value;
     field.dispatchEvent(new Event(field.tagName === 'SELECT' ? 'change' : 'input'));
     harness.detectChanges();
@@ -54,10 +57,14 @@ describe('Account pages', () => {
   it('redirects a signed-out visitor and validates registration before sending it', async () => {
     await harness.navigateByUrl('/account');
     expect(TestBed.inject(Router).url).toBe('/login');
-    click('Create an account');
-    expect(page().querySelectorAll('option').length).toBe(2);
+    expect(page().querySelector('a[href="/register"]')).toBeTruthy();
+    await harness.navigateByUrl('/register');
+    const roles = page().querySelectorAll<HTMLButtonElement>('.choice');
+    expect(roles.length).toBe(2);
+    roles[1].click();
+    harness.detectChanges();
     fill('fullName', ' Hall Owner ');
-    fill('role', 'OWNER');
+
     fill('email', owner.email);
     fill('password', 'short');
     click('Register');
@@ -73,8 +80,59 @@ describe('Account pages', () => {
     signup.flush(owner, { status: 201, statusText: 'Created' });
     harness.detectChanges();
     expect(page().textContent).toContain('Account created');
-    expect(page().querySelector<HTMLInputElement>('[type=password]')!.value).toBe('');
+    expect(page().querySelector('[type=password]')).toBeNull();
     expect(TestBed.inject(Session).user()).toBeNull();
+  });
+
+  it('shows the password length and lets a customer review the password', async () => {
+    await harness.navigateByUrl('/register');
+    page().querySelector<HTMLButtonElement>('.choice')!.click();
+    harness.detectChanges();
+    fill('password','abcdefghijk');
+    expect(page().querySelector('.meter')?.textContent).toContain('11 / 128');
+    const input = page().querySelector<HTMLInputElement>('#password')!;
+    expect(input.type).toBe('password');
+    page().querySelector<HTMLButtonElement>('[aria-controls="password"]')!.click();
+    harness.detectChanges();
+    expect(input.type).toBe('text');
+    expect(page().querySelector<HTMLInputElement>('#confirmPassword')!.type).toBe('password');
+  });
+
+  it('requests a reset link and submits only the token and new password',async()=>{
+    await harness.navigateByUrl('/forgot-password');
+    fill('email',owner.email);
+    click('Send reset link');
+    const request=http.expectOne(api+'/auth/forgot-password');
+    expect(request.request.body).toEqual({email:owner.email});
+    request.flush({accepted:true});
+    harness.detectChanges();
+    expect(page().textContent).toContain('15 minutes');
+    const token='a'.repeat(43);
+    await harness.navigateByUrl('/reset-password#'+token);
+    fill('password','long enough password');
+    click('Reset password');
+    http.expectNone(api+'/auth/reset-password');
+    fill('confirm','long enough password');
+    click('Reset password');
+    const reset=http.expectOne(api+'/auth/reset-password');
+    expect(reset.request.body).toEqual({token,password:'long enough password'});
+    reset.flush({changed:true});
+    harness.detectChanges();
+    expect(page().textContent).toContain('Password changed');
+  });
+
+  it('uses the Google credential for registration and authenticates linking',()=>{
+    const session=TestBed.inject(Session);
+    session.google('fixture','OWNER').subscribe();
+    const google=http.expectOne(api+'/auth/google');
+    expect(google.request.body).toEqual({credential:'fixture',role:'OWNER'});
+    expect(google.request.headers.has('Authorization')).toBe(false);
+    google.flush({user:owner,accessToken:'fixture-token'});
+    expect(session.user()?.role).toBe('OWNER');
+    session.google('link',undefined,true).subscribe();
+    const link=http.expectOne(api+'/auth/google/link');
+    expect(link.request.headers.get('Authorization')).toBe('Bearer fixture-token');
+    link.flush({linked:true});
   });
 
   it('saves only profile fields and removes the account view after a 401', async () => {

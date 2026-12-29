@@ -1,0 +1,136 @@
+:host {
+  min-height: 100svh;
+  padding: 5rem 1rem 2rem;
+  background:
+    linear-gradient(115deg, #fcf9f76b, #fcf9f725),
+    url('/register-hero.jpg') center/cover;
+  align-content: center;
+  text-align: center;
+  position: relative;
+}
+nav {
+  position: absolute;
+  inset: 1rem 4% auto;
+}
+nav a,
+nav button {
+  background: var(--panel);
+  padding: 0.45rem 1rem;
+  border-radius: 2rem;
+  font-size: 0.88rem;
+  box-shadow: var(--shadow);
+}
+section {
+  width: min(100%, 27rem);
+  margin: auto;
+  background: color-mix(in srgb, var(--panel) 97%, transparent);
+  padding: clamp(1.15rem, 4vw, 1.85rem);
+  border-radius: 1.4rem;
+  box-shadow: 0 24px 60px #3c231e30;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--accent);
+  font-size: 1.65rem;
+  font-weight: 800;
+}
+h1 {
+  font-size: 1.35rem;
+  margin: 0.55rem 0 0.25rem;
+  color: var(--accent);
+}
+p {
+  font-size: 0.88rem;
+  margin: 0.3rem 0 1.2rem;
+}
+form {
+  display: grid;
+  gap: 0.8rem;
+  text-align: start;
+  margin-top: 1rem;
+}
+label {
+  font-size: 0.87rem;
+}
+input,
+button[type='submit'],
+.btn {
+  border-radius: 0.7rem;
+  width: 100%;
+  font-size: 0.95rem;
+}
+input {
+  padding: 0.58rem 0.8rem;
+}
+.secret {
+  position: relative;
+  margin-top: 0.35rem;
+}
+.secret input {
+  padding-inline-end: 3rem;
+}
+button.link {
+  color: var(--accent);
+  padding: 0;
+  background: transparent;
+  font-size: 0.85rem;
+}
+.secret button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 2.8rem;
+}
+svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.meter {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-size: 0.76rem;
+}
+.valid {
+  color: #24734d;
+}
+.choice {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr auto;
+  margin-top: 0.75rem;
+  border-radius: 0.9rem;
+  text-align: start;
+  padding: 1rem;
+}
+.choice small {
+  display: block;
+  font-weight: 400;
+  margin-top: 0.25rem;
+}
+.choice:hover small {
+  color: inherit;
+}
+.choice svg {
+  width: 1.7rem;
+}
+.switch {
+  margin: 1rem 0 0;
+}
+.switch a {
+  font-weight: 750;
+}
+[role='alert'] {
+  margin: 0;
+  background: #fdecea;
+  color: #a52321;
+  border-radius: 0.6rem;
+  padding: 0.55rem;
+}

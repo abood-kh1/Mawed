@@ -1,20 +1,27 @@
 import { SiteHeader } from './shared/site-header';
 import { Component, computed, effect, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, Router } from '@angular/router';
 import { Session } from './features/auth/session';
 import { Preferences } from './features/preferences/preferences';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, SiteHeader],
-  template: `<app-site-header />
-    <main><router-outlet /></main>
-    <footer class="wrap site-footer">
-      <strong>{{ p.t('Mawed') }}</strong
-      >{{ p.t('Wedding hall booking') }}
-    </footer>`,
+  template: `@if (!authScreen()) {
+      <app-site-header />
+    }
+    <main [class.auth-screen]="authScreen()"><router-outlet /></main>
+    @if (!authScreen()) {
+      <footer class="wrap site-footer">
+        <strong>{{ p.t('Mawed') }}</strong>{{ p.t('Wedding hall booking') }}
+      </footer>
+    }`,
 })
 export class App {
+  private router = inject(Router);
+  authScreen() {
+    return /^\/(login|register|forgot-password|reset-password)(?:[?#]|$)/.test(this.router.url);
+  }
   private session = inject(Session);
   private userId = computed(() => this.session.user()?.id);
   p = inject(Preferences);
