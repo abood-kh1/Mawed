@@ -67,9 +67,8 @@
         {{ p.t('Price and sort') }}
       </button>
       <div class="row">
-        @if (filtered() || filters.dirty || advanced()) {
+        @if (filtered() || customSort || filters.dirty || advanced()) {
           <button
-            class="action"
             type="button"
             class="action secondary"
             (click)="filters.reset(); advanced.set(false); apply()"

@@ -43,6 +43,10 @@ export class HallsPage implements OnInit {
   private request?: Subscription;
   advanced = signal(false);
   filtered = signal(false);
+  get customSort() {
+    const { sort, direction } = this.filters.controls;
+    return sort.value !== sort.defaultValue || direction.value !== direction.defaultValue;
+  }
   ngOnInit() {
     if (this.mine) return this.load(1);
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe((params) => {
@@ -51,7 +55,7 @@ export class HallsPage implements OnInit {
         if (params.has(key)) this.filters.get(key)?.setValue(params.get(key));
       }
       const page = Number(params.get('page'));
-      this.advanced.set(!!(params.get('minPrice') || params.get('maxPrice')));
+      this.advanced.set(this.customSort || !!(params.get('minPrice') || params.get('maxPrice')));
       this.apply(page > 0 && Number.isInteger(page) ? page : 1, false);
     });
   }
