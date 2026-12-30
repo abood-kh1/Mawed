@@ -116,15 +116,18 @@ h2 button:hover:not(:disabled) {
   margin-top: auto;
   width: 100%;
 }
-.more,
-.btn {
-  min-height: 44px;
-  font-size: 0.83rem;
-  padding: 0.5rem 0.95rem;
+.row .action {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  -webkit-text-stroke: 0.4px currentColor;
 }
-.more {
-  background: var(--blush);
-  color: var(--accent);
+@media (pointer: coarse) {
+  .row .action {
+    min-height: 44px;
+  }
 }
 dialog {
   width: min(94%, 34rem);

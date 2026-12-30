@@ -93,6 +93,8 @@ button,
 }
 .actions .btn,
 .actions button {
+  font-weight: 800;
+  -webkit-text-stroke: 0.4px currentColor;
   font-size: 0.82rem;
   border-radius: 0.75rem;
   padding: 0.53rem 0.9rem;

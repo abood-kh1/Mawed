@@ -28,11 +28,29 @@
     <h1>{{ p.t('Your day starts here') }}</h1>
     <strong>{{ p.t('Mawed') }}</strong>
     <p>{{ p.t('Compare halls, choose your date and request a full day.') }}</p>
-    <a class="btn" routerLink="/halls"
-      >{{ p.t('Find your wedding hall') }}
-      <span aria-hidden="true">{{ p.language() === 'ar' ? '←' : '→' }}</span></a
-    >
-    <a class="btn secondary" routerLink="/" fragment="explore">{{ p.t('Explore halls') }}</a>
+    <div class="hero-actions">
+      <a class="btn action" routerLink="/halls"
+        >{{ p.t('Find your wedding hall') }}
+        <span aria-hidden="true">{{ p.language() === 'ar' ? '←' : '→' }}</span></a
+      >
+      <a class="btn action secondary" routerLink="/" fragment="explore">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" stroke-width="1.7" />
+          <path
+            d="m15.6 8.4-2 5.2-5.2 2 2-5.2 5.2-2Z"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          /></svg
+        >{{ p.t('Explore halls') }}</a
+      >
+    </div>
   </div>
 </section>
 <section class="block" id="explore">
@@ -60,7 +78,7 @@
     <h2>{{ p.t('Wedding halls') }}</h2>
     <div class="row">
       @for (option of orders; track option.label) {
-        <button [attr.aria-pressed]="sort() === option.label" (click)="list(option)">
+        <button class="action" [attr.aria-pressed]="sort() === option.label" (click)="list(option)">
           {{ p.t(option.label) }}
         </button>
       }
@@ -79,7 +97,7 @@
       }
     </div>
     <div class="center">
-      <a class="btn secondary" routerLink="/halls" [queryParams]="orderParams">{{
+      <a class="btn action secondary" routerLink="/halls" [queryParams]="orderParams">{{
         p.t('All halls')
       }}</a>
     </div>
@@ -88,7 +106,7 @@
       <img src="rings.svg" alt="" width="52" />
       @if (listFailed()) {
         <p>{{ p.t('Could not load halls.') }}</p>
-        <button (click)="list(orders[0])">{{ p.t('Try again') }}</button>
+        <button class="action" (click)="list(orders[0])">{{ p.t('Try again') }}</button>
       } @else {
         <p>{{ p.t('No halls have been published yet.') }}</p>
       }
@@ -103,7 +121,8 @@
         <span class="sr">{{ p.t('Backend connected') }}</span>
       }
       @case ('unavailable') {
-        {{ p.t('Backend unavailable') }} <button (click)="check()">{{ p.t('Try again') }}</button>
+        {{ p.t('Backend unavailable') }}
+        <button class="action" (click)="check()">{{ p.t('Try again') }}</button>
       }
     }
   </div>
@@ -133,6 +152,6 @@
         )
       }}
     </p>
-    <a class="btn" routerLink="/halls">{{ p.t('Browse halls') }}</a>
+    <a class="btn action" routerLink="/halls">{{ p.t('Browse halls') }}</a>
   </div>
 </section>

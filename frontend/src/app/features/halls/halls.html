@@ -1,7 +1,7 @@
 <header class="catalog-title">
   <h1>{{ p.t(mine ? 'My halls' : 'Wedding halls') }}</h1>
   @if (mine && user()?.role === 'OWNER' && !showForm()) {
-    <button [disabled]="busy()" (click)="open(null)">{{ p.t('Add hall') }}</button>
+    <button class="action" [disabled]="busy()" (click)="open(null)">{{ p.t('Add hall') }}</button>
   } @else if (!mine && user()) {
     <a routerLink="/favorites">♡ {{ p.t('Favorites') }}</a>
   }
@@ -47,7 +47,7 @@
     }
     <div class="row wide">
       <button
-        class="secondary"
+        class="action secondary"
         type="button"
         [attr.aria-expanded]="advanced()"
         (click)="advanced.set(!advanced())"
@@ -69,14 +69,15 @@
       <div class="row">
         @if (filtered() || filters.dirty || advanced()) {
           <button
+            class="action"
             type="button"
-            class="secondary"
+            class="action secondary"
             (click)="filters.reset(); advanced.set(false); apply()"
           >
             {{ p.t('Reset') }}
           </button>
         }
-        <button type="submit" [disabled]="busy()">{{ p.t('Search') }}</button>
+        <button class="action" type="submit" [disabled]="busy()">{{ p.t('Search') }}</button>
       </div>
     </div>
   </form>
@@ -112,8 +113,8 @@
       <app-hall-card [hall]="h" [mine]="mine">
         @if (mine) {
           <footer>
-            <button [disabled]="busy()" (click)="open(h)">{{ p.t('Edit') }}</button>
-            <button class="secondary" [disabled]="busy()" (click)="toggle(h)">
+            <button class="action" [disabled]="busy()" (click)="open(h)">{{ p.t('Edit') }}</button>
+            <button class="action secondary" [disabled]="busy()" (click)="toggle(h)">
               {{ p.t(h.isActive ? 'Deactivate' : 'Reactivate') }}
             </button>
           </footer>
@@ -141,11 +142,16 @@
   </div>
   @if (result.totalPages > 1) {
     <nav aria-label="Hall pages">
-      <button [disabled]="busy() || result.page === 1" (click)="turn(result.page - 1)">
+      <button
+        class="action"
+        [disabled]="busy() || result.page === 1"
+        (click)="turn(result.page - 1)"
+      >
         {{ p.t('Previous') }}
       </button>
       <span>{{ result.page }} / {{ result.totalPages }}</span>
       <button
+        class="action"
         [disabled]="busy() || result.page >= result.totalPages"
         (click)="turn(result.page + 1)"
       >
