@@ -106,3 +106,19 @@ Resend has no client-facing endpoint. Confirmation and rejection can trigger loc
 Keep static routes before parameterized ID routes.
 
 Finalize the remaining planned DTOs before implementing each module.
+
+## Google sign-in and password recovery (TASK-014)
+
+All routes below use the /api/auth prefix.
+
+| Method and path | Request | Result |
+| --- | --- | --- |
+| GET /google/config | Public | Public Google clientId or null |
+| POST /google | Google credential and optional CUSTOMER or OWNER role for registration | 200 Mawed bearer session |
+| POST /google/link | Current Mawed bearer and matching Google credential | 200 Mawed session |
+| POST /forgot-password | email | 202 accepted for active, unknown and disabled accounts when configured |
+| POST /reset-password | token and password (12–128 characters) | 200 changed, 400 for invalid or expired links |
+
+Google Identity Services provides the ID token. The server validates it with google-auth-library and accepts verified Gmail and Workspace identities. A new identity must select its role on /register. Existing password accounts must link Google from /account while signed in. A matching email alone never signs in an unlinked account.
+
+Recovery links use /reset-password#TOKEN on the configured frontend origin. The frontend removes the fragment after reading it. Only the SHA-256 digest is stored. A newer link replaces the previous one after a one-minute cooldown. Successful reset invalidates earlier sessions and consumes the link atomically. The link expires in 15 minutes. Recovery is user-requested security mail, independent of booking email preferences.

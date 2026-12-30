@@ -1,3 +1,4 @@
+import { LoginTicket, OAuth2Client, TokenPayload } from 'google-auth-library';
 import 'dotenv/config';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -135,4 +136,98 @@ it('checks the current PostgreSQL account on every protected request', async () 
   } finally {
     await app.close();
   }
+});
+
+async function accessApp(){
+  const module=await Test.createTestingModule({
+    imports:[TypeOrmModule.forRoot(postgresOptions(root+name)), AuthModule],
+  }).overrideProvider(ConfigService).useValue(new ConfigService({
+    JWT_SECRET:randomBytes(32).toString('hex'),GOOGLE_CLIENT_ID:'test-client',
+    FRONTEND_URL:'https://example.test',RESEND_API_KEY:'fixture',RESEND_FROM:'test@example.test',
+  })).compile();
+  const app=module.createNestApplication();
+  configureHttp(app,['http://localhost:4200']);
+  await app.init();
+  return app;
+}
+
+it('checks Google identity, account ownership, role and active status',async()=>{
+  const app=await accessApp();
+  const api=request(app.getHttpServer());
+  const email='mawed.test@gmail.com';
+  const profile={email,sub:'test-subject',name:'Test Owner',email_verified:true} as TokenPayload;
+  const verify=jest.spyOn(OAuth2Client.prototype,'verifyIdToken').mockImplementation(async()=>new LoginTicket('',profile));
+  const credential='test-credential';
+  try {
+    await api.post('/api/auth/google').send({credential,role:'ADMIN'}).expect(400);
+    profile.email_verified=false;
+    await api.post('/api/auth/google').send({credential,role:'OWNER'}).expect(401);
+    profile.email_verified=true;
+    const signup=await api.post('/api/auth/google').send({credential,role:'OWNER'}).expect(200);
+    expect(verify).toHaveBeenCalledWith({idToken:credential,audience:'test-client'});
+    expect(signup.body.user.role).toBe('OWNER');
+    expect(signup.body.user.googleSub).toBeUndefined();
+    const again=await api.post('/api/auth/google').send({credential,role:'CUSTOMER'}).expect(200);
+    expect(again.body.user.id).toBe(signup.body.user.id);
+    expect(again.body.user.role).toBe('OWNER');
+    profile.sub='other-subject';
+    await api.post('/api/auth/google').send({credential}).expect(409);
+    await api.post('/api/auth/google/link').send({credential}).expect(401);
+    profile.sub='test-subject';
+    await repo.updateStatus(again.body.user.id,false);
+    await api.post('/api/auth/google').send({credential}).expect(401);
+  }finally{ verify.mockRestore();await app.close(); }
+});
+
+it('requires a signed-in matching account to link an existing email',async()=>{
+  const app=await accessApp();
+  const api=request(app.getHttpServer());
+  const email='link.test@gmail.com',password='long local fixture',credential='fixture';
+  const profile={sub:'existing',email:'other@gmail.com',email_verified:true} as TokenPayload;
+  const verify=jest.spyOn(OAuth2Client.prototype,'verifyIdToken').mockImplementation(async()=>new LoginTicket('',profile));
+  try{
+    await api.post('/api/auth/register').send({email,password,role:'CUSTOMER',fullName:'Test Person'}).expect(201);
+    const login=await api.post('/api/auth/login').send({email,password}).expect(200);
+    const link=()=>api.post('/api/auth/google/link').set('Authorization','Bearer '+login.body.accessToken).send({credential});
+    await link().expect(400);
+    profile.email=email;
+    await api.post('/api/auth/google').send({credential}).expect(409);
+    await link().expect(200);
+    const google=await api.post('/api/auth/google').send({credential}).expect(200);
+    expect(google.body.user.id).toBe(login.body.user.id);
+  }finally{verify.mockRestore();await app.close();}
+});
+
+it('sends a single-use recovery link, rejects expired links and revokes prior sessions',async()=>{
+  const app=await accessApp();
+  const api=request(app.getHttpServer());
+  const email='reset@example.test',password='previous test password';
+  const send=jest.spyOn(global,'fetch').mockResolvedValue(new Response('{}'));
+  try{
+    await api.post('/api/auth/register').send({email,password,role:'CUSTOMER',fullName:'Test Person'}).expect(201);
+    const login=await api.post('/api/auth/login').send({email,password}).expect(200);
+    const unknown=await api.post('/api/auth/forgot-password').send({email:'absent@example.test'}).expect(202);
+    const known=await api.post('/api/auth/forgot-password').send({email}).expect(202);
+    expect(known.body).toEqual(unknown.body);
+    for(let i=0;i<50&&!send.mock.calls.length;i++)await new Promise(resolve=>setTimeout(resolve,20));
+    expect(send).toHaveBeenCalledTimes(1);
+    const mail=JSON.parse(String(send.mock.calls[0][1]?.body));
+    expect(mail.to).toEqual([email]);
+    expect(mail.text).toContain('https://example.test/reset-password#');
+    const token=mail.text.split('#')[1];
+    const users=db.getRepository(User);
+    const saved=await users.findOne({where:{email},select:{resetHash:true}});
+    expect(saved?.resetHash).toHaveLength(64);
+    expect(saved?.resetHash).not.toBe(token);
+    const reset=()=>api.post('/api/auth/reset-password').send({token,password:'replacement test password'});
+    await users.update({email},{resetUntil:new Date(0)});
+    await reset().expect(400);
+    await users.update({email},{resetUntil:new Date(Date.now()+60000)});
+    const results=await Promise.all([reset(),reset()]);
+    expect(results.map(r=>r.status).sort()).toEqual([200,400]);
+    await reset().expect(400);
+    await api.get('/api/auth/me').set('Authorization','Bearer '+login.body.accessToken).expect(401);
+    await api.post('/api/auth/login').send({email,password}).expect(401);
+    await api.post('/api/auth/login').send({email,password:'replacement test password'}).expect(200);
+  }finally{send.mockRestore();await app.close();}
 });

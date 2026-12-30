@@ -44,8 +44,15 @@ export const routes: Routes = [
     loadComponent: () => import('./features/halls/halls.page').then((m) => m.HallsPage),
   },
   { path: '', pathMatch: 'full', component: Landing },
+  { path:'forgot-password', loadComponent:()=>import('./features/auth/recovery.page').then(m=>m.RecoveryPage) },
+  { path:'reset-password', loadComponent:()=>import('./features/auth/recovery.page').then(m=>m.RecoveryPage) },
   {
     path: 'login',
+    canActivate: [() => !inject(Session).user() || inject(Router).parseUrl('/account')],
+    loadComponent: () => import('./features/auth/auth.page').then((m) => m.AuthPage),
+  },
+  {
+    path: 'register',
     canActivate: [() => !inject(Session).user() || inject(Router).parseUrl('/account')],
     loadComponent: () => import('./features/auth/auth.page').then((m) => m.AuthPage),
   },

@@ -28,6 +28,7 @@
     "class-transformer": "^0.5",
     "class-validator": "^0.14",
     "dotenv": "^17",
+    "google-auth-library": "^10.9.1",
     "mongoose": "^8",
     "pg": "^8",
     "reflect-metadata": "^0.2",

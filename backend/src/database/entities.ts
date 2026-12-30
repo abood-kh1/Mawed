@@ -25,6 +25,9 @@ abstract class Editable extends Created {
 @Entity('users')
 @Check('ck_email', "email = lower(btrim(email)) AND email <> ''")
 export class User extends Editable {
+  @Exclude() @Column({ name: 'google_sub', type:'varchar', length:255, nullable:true, unique:true, select:false }) googleSub!: string | null;
+  @Exclude() @Column({ name:'reset_hash', type:'varchar', length:64, nullable:true, select:false }) resetHash!: string | null;
+  @Exclude() @Column({ name:'reset_until', type:'timestamptz', nullable:true, select:false }) resetUntil!: Date | null;
   @Column({ name: 'token_version', type: 'integer', default: 0 }) tokenVersion = 0;
   @Column({ name: 'full_name', length: 150 }) fullName!: string;
   @Column({
@@ -39,7 +42,7 @@ export class User extends Editable {
     'CUSTOMER' | 'OWNER' | 'ADMIN';
   @Column({ name: 'is_active', default: true }) isActive!: boolean;
   toJSON() {
-    const { passwordHash, tokenVersion, ...safe } = this;
+    const { passwordHash, tokenVersion, googleSub, resetHash, resetUntil, ...safe } = this;
     return safe;
   }
 }

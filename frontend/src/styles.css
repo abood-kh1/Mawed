@@ -258,3 +258,5 @@ tbody tr:hover {
     padding: 1rem;
   }
 }
+
+main.auth-screen { width:100%; padding:0 }

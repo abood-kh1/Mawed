@@ -75,6 +75,8 @@ beforeAll(async () => {
   await db.initialize();
   await db.runMigrations();
   await db.undoLastMigration();
+  expect(await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='users' AND column_name IN ('google_sub','reset_hash','reset_until')")).toEqual([]);
+  await db.undoLastMigration();
   expect(await db.query("SELECT column_name FROM information_schema.columns WHERE table_name='users' AND column_name='token_version'")).toEqual([]);
   await db.undoLastMigration();
   expect(

@@ -1,0 +1,119 @@
+<nav>
+  <a routerLink="/"><span aria-hidden="true">⌂</span> {{ p.t('Home') }}</a>
+  <button class="secondary" (click)="p.guestLanguage.set(p.language() === 'ar' ? 'en' : 'ar')">
+    {{ p.language() === 'ar' ? 'English' : 'العربية' }}
+  </button>
+</nav>
+<section aria-labelledby="auth-title">
+  <div class="brand"><img src="rings.svg" width="38" alt="" />{{ p.t('Mawed') }}</div>
+  @if (created()) {
+    <h1 id="auth-title">{{ p.t('Account created') }}</h1>
+    <p role="status">{{ p.t('Sign in with your new account.') }}</p>
+    <a class="btn" routerLink="/login">{{ p.t('Sign in') }}</a>
+  } @else {
+    <h1 id="auth-title">{{ p.t(registering ? 'Create account' : 'Welcome back') }}</h1>
+    @if (registering && !selected()) {
+      <p>{{ p.t('How will you use Mawed?') }}</p>
+      @for (role of roles; track role.value) {
+        <button class="choice secondary" (click)="choose(role.value)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="role.icon" /></svg>
+          <span
+            >{{ p.t(role.name) }}<small>{{ p.t(role.hint) }}</small></span
+          >
+          <span aria-hidden="true">{{ p.language() === 'ar' ? '‹' : '›' }}</span>
+        </button>
+      }
+    } @else {
+      @if (registering) {
+        <button class="link" (click)="selected.set(false); error.set('')" [disabled]="busy()">
+          {{ p.t(form.controls.role.value === 'OWNER' ? 'Hall owner' : 'Customer') }} ·
+          {{ p.t('Change account type') }}
+        </button>
+      } @else {
+        <p>{{ p.t('Sign in to manage your bookings.') }}</p>
+      }
+      <form [formGroup]="form" (ngSubmit)="submit()" (input)="error.set('')">
+        @if (registering) {
+          <label
+            >{{ p.t('Full name')
+            }}<input formControlName="fullName" autocomplete="name" maxlength="150" required
+          /></label>
+          <label
+            >{{ p.t('Phone (optional)')
+            }}<input type="tel" dir="ltr" formControlName="phone" autocomplete="tel" maxlength="30"
+          /></label>
+        }
+        <label
+          >{{ p.t('Email')
+          }}<input
+            type="email"
+            dir="ltr"
+            placeholder="name@example.com"
+            formControlName="email"
+            autocomplete="username"
+            maxlength="254"
+            required
+        /></label>
+        @for (field of passwordFields; track field) {
+          <div>
+            <label [for]="field">{{
+              p.t(field === 'password' ? 'Password' : 'Confirm password')
+            }}</label>
+            <div class="secret">
+              <input
+                #secret
+                [id]="field"
+                [type]="secretVisible() === field ? 'text' : 'password'"
+                [formControlName]="field"
+                maxlength="128"
+                required
+                [attr.autocomplete]="registering ? 'new-password' : 'current-password'"
+              />
+              <button
+                class="link"
+                type="button"
+                [attr.aria-controls]="field"
+                [attr.aria-label]="
+                  p.t(secretVisible() === field ? 'Hide password' : 'Show password')
+                "
+                (click)="secretVisible.set(secretVisible() === field ? '' : field)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  @if (secretVisible() === field) {
+                    <path d="M3 3L21 21" />
+                  }
+                </svg>
+              </button>
+            </div>
+            @if (registering && field === 'password') {
+              <small class="meter" [class.valid]="secret.value.length >= 12"
+                >{{ p.t('Use 12 to 128 characters.') }}
+                <bdi>{{ secret.value.length }} / 128</bdi></small
+              >
+            }
+          </div>
+        }
+        @if (!registering) {
+          <a routerLink="/forgot-password">{{ p.t('Forgot password?') }}</a>
+        }
+        @if (error()) {
+          <p role="alert">{{ p.t(error()) }}</p>
+        }
+        <button type="submit" [disabled]="busy()">
+          {{ p.t(busy() ? 'Please wait…' : registering ? 'Register' : 'Sign in') }}
+        </button>
+      </form>
+      @if (!busy()) {
+        <app-google-button [role]="registering ? form.controls.role.value : undefined" />
+      }
+    }
+    <p class="switch">
+      {{ p.t(registering ? 'Already have an account?' : 'New to Mawed?') }}
+      <a [routerLink]="registering ? '/login' : '/register'">{{
+        p.t(registering ? 'Sign in' : 'Create an account')
+      }}</a>
+    </p>
+  }
+</section>
