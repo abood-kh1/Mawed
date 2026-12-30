@@ -1,0 +1,148 @@
+:host {
+  min-width: 0;
+}
+article {
+  height: 100%;
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 10px 28px #5a372d14;
+  transition: box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+}
+article:hover {
+  box-shadow: 0 16px 36px #5a372d25;
+}
+.photo {
+  position: relative;
+  aspect-ratio: 3/2;
+  overflow: hidden;
+}
+button {
+  padding: 0;
+  border: none;
+}
+.open,
+app-hall-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 0;
+}
+.open {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.4s;
+}
+.open:hover {
+  transform: scale(1.055);
+}
+.open:focus-visible {
+  outline-offset: -4px;
+}
+strong,
+.heart,
+.close {
+  position: absolute;
+  top: 0.8rem;
+  box-shadow: 0 5px 15px #71373b27;
+}
+strong {
+  inset-inline-start: 0.8rem;
+  background: linear-gradient(#a45560, #88434f);
+  color: white;
+  border-radius: 2rem;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+.heart,
+.close {
+  inset-inline-end: 0.8rem;
+  width: max(44px, 2.55rem);
+  height: max(44px, 2.55rem);
+  color: #6e5a52;
+  background: #fffffff2;
+  font-size: 1.45rem;
+}
+.heart[aria-pressed='true']:not(:hover) {
+  color: #ad525b;
+}
+svg {
+  width: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.info {
+  padding: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: start;
+}
+h2 {
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+h2 button,
+h2 button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--accent);
+  font-weight: 750;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.meta,
+.meta span {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.meta {
+  gap: 1rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin: 0.55rem 0 1rem;
+  flex-wrap: wrap;
+}
+.meta svg {
+  color: var(--rose);
+  flex: none;
+}
+.row {
+  margin-top: auto;
+  width: 100%;
+}
+.more,
+.btn {
+  min-height: 44px;
+  font-size: 0.83rem;
+  padding: 0.5rem 0.95rem;
+}
+.more {
+  background: var(--blush);
+  color: var(--accent);
+}
+dialog {
+  width: min(94%, 34rem);
+  padding: 0;
+  border: none;
+  border-radius: 1.25rem;
+  background: var(--panel);
+  color: var(--ink);
+  max-height: 88svh;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #2f1a1c88;
+  backdrop-filter: blur(4px);
+}
+dialog app-hall-image {
+  height: min(42svh, 20rem);
+}
+dialog a {
+  margin-top: 1rem;
+}

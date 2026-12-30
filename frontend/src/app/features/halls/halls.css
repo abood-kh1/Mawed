@@ -72,5 +72,65 @@ strong {
   }
 }
 
-.location { display: grid; gap: .65rem; justify-items: start; min-width: 0; }
-.location button { text-align: start; overflow-wrap: anywhere; }
+.location {
+  display: grid;
+  gap: 0.65rem;
+  justify-items: start;
+  min-width: 0;
+}
+.location button {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.catalog-title {
+  margin-bottom: 1rem;
+}
+.catalog-title h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+form.filters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.72rem;
+  border-radius: 0.85rem;
+  box-shadow: 0 6px 18px #5a372d0d;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.filters label,
+.filters button {
+  font-size: 0.84rem;
+}
+.filters input,
+.filters select {
+  padding: 0.52rem 0.7rem;
+  border-radius: 0.6rem;
+  background: var(--paper);
+}
+.filters button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.7rem;
+}
+.count {
+  text-align: end;
+  font-size: 0.85rem;
+}
+@media (max-width: 42rem) {
+  form.filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters label:first-child {
+    grid-column: auto;
+  }
+  .filters label:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .filters .row {
+    gap: 0.4rem;
+  }
+  .filters button {
+    padding: 0.55rem 0.65rem;
+  }
+}

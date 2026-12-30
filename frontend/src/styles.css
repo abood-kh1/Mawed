@@ -259,4 +259,54 @@ tbody tr:hover {
   }
 }
 
-main.auth-screen { width:100%; padding:0 }
+main.auth-screen {
+  width: 100%;
+  padding: 0;
+}
+
+main:has(app-landing) {
+  width: 100%;
+  padding: 0;
+}
+.site-footer {
+  background: color-mix(in srgb, var(--blush) 48%, var(--paper));
+  font-size: 0.9rem;
+}
+.site-footer nav {
+  gap: 1.4rem;
+}
+.empty {
+  text-align: center;
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  padding: 2.6rem 1rem;
+  border-radius: 1rem;
+  grid-column: 1/-1;
+}
+.shimmer {
+  background: linear-gradient(110deg, var(--blush) 15%, var(--paper) 45%, var(--blush) 65%);
+  background-size: 250%;
+  height: 21rem;
+  border-radius: 1rem;
+  animation: pulse 1.6s linear infinite;
+}
+@keyframes pulse {
+  to {
+    background-position: 200%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
+}
+@media (max-width: 42rem) {
+  .site-footer .row {
+    justify-content: center;
+  }
+  .site-footer nav {
+    width: 100%;
+    justify-content: center;
+    gap: 0.85rem;
+  }
+}
