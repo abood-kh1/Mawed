@@ -1,6 +1,7 @@
 import { Preferences } from '../preferences/preferences';
 import { Component, inject, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
 
 @Component({
@@ -10,9 +11,13 @@ import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
   template: ` <form [formGroup]="form" (ngSubmit)="submit()">
     <h2 class="wide">{{ p.t(hall() ? 'Edit hall' : 'Add hall') }}</h2>
     <label>{{ p.t('Hall name') }}<input formControlName="name" maxlength="160" required /></label>
-    <label>{{ p.t('City') }}<input formControlName="city" maxlength="100" required /></label>
+    <label
+      >{{ p.t('City')
+      }}<input formControlName="city" maxlength="100" required (input)="clearPlaces()"
+    /></label>
     <label class="wide"
-      >{{ p.t('Address') }}<input formControlName="address" maxlength="300" required
+      >{{ p.t('Address')
+      }}<input formControlName="address" maxlength="300" required (input)="clearPlaces()"
     /></label>
     <label
       >{{ p.t('Capacity') }}<input type="number" min="1" formControlName="capacity" required
@@ -73,28 +78,79 @@ import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
       @if (message()) {
         <p role="status">{{ p.t(message()) }}</p>
       }
-      @for (place of places(); track $index) {
-        <button type="button" class="secondary" [disabled]="busy()" (click)="choose(place)">
-          {{ place.name }} · {{ place.formattedAddress }} ({{ place.latitude }},
-          {{ place.longitude }})
-        </button>
+      @if (places().length) {
+        <ul class="places">
+          @for (place of places(); track $index) {
+            <li>
+              <strong>
+                <svg
+                  aria-hidden="true"
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+                <bdi>{{ place.name }}</bdi>
+              </strong>
+              @if (addressLine(place); as address) {
+                <span
+                  ><bdi>{{ address }}</bdi></span
+                >
+              }
+              <div class="row">
+                <a
+                  [href]="mapLink(place.latitude, place.longitude)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="p.t('View on map') + ' · ' + place.name"
+                >
+                  {{ p.t('View on map') }} ↗
+                </a>
+                <button
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="choose(place)"
+                  [attr.aria-label]="p.t('Select location') + ' · ' + place.name"
+                >
+                  {{ p.t('Select location') }}
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
       }
     </div>
-    <label
-      >{{ p.t('Latitude (optional)')
-      }}<input type="number" step="any" min="-90" max="90" formControlName="latitude"
-    /></label>
-    <label
-      >{{ p.t('Longitude (optional)')
-      }}<input type="number" step="any" min="-180" max="180" formControlName="longitude"
-    /></label>
+    <div class="wide coordinates">
+      <label
+        >{{ p.t('Latitude (optional)') }}
+        <input type="number" dir="ltr" step="any" min="-90" max="90" formControlName="latitude" />
+      </label>
+      <label
+        >{{ p.t('Longitude (optional)') }}
+        <input
+          type="number"
+          dir="ltr"
+          step="any"
+          min="-180"
+          max="180"
+          formControlName="longitude"
+        />
+      </label>
+    </div>
     @if (error()) {
       <p class="wide" role="alert">{{ p.t(error()) }}</p>
     }
-    <button [disabled]="busy()">{{ p.t('Save hall') }}</button>
-    <button type="button" class="secondary" [disabled]="busy()" (click)="cancel.emit()">
-      {{ p.t('Cancel') }}
-    </button>
+    <div class="wide form-actions">
+      <button [disabled]="busy()">{{ p.t('Save hall') }}</button>
+      <button type="button" class="secondary" [disabled]="busy()" (click)="cancel.emit()">
+        {{ p.t('Cancel') }}
+      </button>
+    </div>
   </form>`,
 })
 export class HallForm implements OnInit, OnDestroy {
@@ -120,17 +176,33 @@ export class HallForm implements OnInit, OnDestroy {
   places = signal<LocationResult[]>([]);
   searching = signal(false);
   message = signal('');
+  private locationRequest?: Subscription;
+  clearPlaces() {
+    this.locationRequest?.unsubscribe();
+    this.searching.set(false);
+    this.places.set([]);
+    this.message.set('');
+  }
+  addressLine(place: LocationResult) {
+    const address = place.formattedAddress.trim();
+    const name = place.name.trim();
+    if (address === name) return '';
+    const rest = address.slice(name.length).trim();
+    return address.startsWith(name) && /^[,،]/.test(rest) ? rest.slice(1).trim() : address;
+  }
+  mapLink(latitude: number, longitude: number) {
+    return 'https://www.google.com/maps/search/?api=1&query=' + latitude + ',' + longitude;
+  }
   search() {
     const { city, address } = this.form.getRawValue();
     const query = [address.trim(), city.trim()].filter(Boolean).join(', ');
-    this.places.set([]);
+    this.clearPlaces();
     if (query.length < 2 || query.length > 200 || !/\p{L}/u.test(query)) {
       this.message.set('Enter a city or address (2–200 characters).');
       return;
     }
-    this.message.set('');
     this.searching.set(true);
-    this.halls.geocode(query).subscribe({
+    this.locationRequest = this.halls.geocode(query).subscribe({
       next: (places) => {
         this.searching.set(false);
         this.places.set(places);
@@ -175,6 +247,7 @@ export class HallForm implements OnInit, OnDestroy {
     this.error.set('');
   }
   ngOnDestroy() {
+    this.locationRequest?.unsubscribe();
     if (this.photo) URL.revokeObjectURL(this.preview());
   }
   submit() {

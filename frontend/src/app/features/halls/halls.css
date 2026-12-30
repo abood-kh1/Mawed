@@ -14,6 +14,7 @@ form {
   margin-bottom: 1.5rem;
 }
 form:not(.filters) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 1.4rem;
   border: 1px solid var(--line);
   border-radius: 1.35rem;
@@ -104,9 +105,71 @@ strong {
   justify-items: start;
   min-width: 0;
 }
-.location button {
-  text-align: start;
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.places li {
+  display: flex;
+  flex: 1 1 17rem;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--paper);
   overflow-wrap: anywhere;
+}
+.places strong,
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.places svg {
+  flex: none;
+}
+.places span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.places .row {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  font-size: 0.85rem;
+}
+.places button {
+  padding: 0.5rem 0.85rem;
+}
+.coordinates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+.form-actions {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+@media (max-width: 40rem) {
+  form:not(.filters) {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+  .hall-photo .row {
+    margin-inline-start: 0;
+    gap: 0.5rem;
+  }
+  .hall-photo button {
+    padding-inline: 0.65rem;
+    font-size: 0.9rem;
+  }
 }
 
 .catalog-title {

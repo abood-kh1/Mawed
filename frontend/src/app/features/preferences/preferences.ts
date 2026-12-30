@@ -165,6 +165,7 @@ const arabic: Record<string, string> = {
   'You have no halls yet.': 'لم تضف قاعات بعد.',
   'No halls match your search.': 'لا توجد قاعات مطابقة.',
   'Find coordinates': 'البحث عن الإحداثيات',
+  'Select location': 'اختيار الموقع',
   'Searching…': 'جارٍ البحث…',
   'Search by city or address using': 'البحث بالمدينة أو العنوان عبر',
   'Enter a city or address (2–200 characters).': 'أدخل مدينة أو عنوانًا من حرفين إلى 200 حرف.',
