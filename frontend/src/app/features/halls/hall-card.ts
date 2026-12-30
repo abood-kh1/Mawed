@@ -61,8 +61,10 @@ import { Favorites } from './favorites';
           <small class="badge">{{ p.t(h.isActive ? 'Active' : 'Inactive') }}</small><ng-content />
         } @else {
           <div class="row">
-            <button class="more" (click)="preview.showModal()">{{ p.t('Quick view') }}</button>
-            <a class="btn" [routerLink]="['/halls', h.id]">{{
+            <button class="action secondary more" (click)="preview.showModal()">
+              {{ p.t('Quick view') }}
+            </button>
+            <a class="btn action" [routerLink]="['/halls', h.id]">{{
               p.t(!user() || user()?.role === 'CUSTOMER' ? 'Book now' : 'View details')
             }}</a>
           </div>
@@ -85,7 +87,7 @@ import { Favorites } from './favorites';
             <p>{{ h.description }}</p>
           }
           @if (!mine()) {
-            <a class="btn" [routerLink]="['/halls', h.id]">{{ p.t('View details →') }}</a>
+            <a class="btn action" [routerLink]="['/halls', h.id]">{{ p.t('View details →') }}</a>
           }
         </div>
       </div>

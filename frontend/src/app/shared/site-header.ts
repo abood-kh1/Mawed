@@ -37,7 +37,7 @@ import { Preferences } from '../features/preferences/preferences';
     <div class="actions">
       @if (!user()) {
         <button
-          class="secondary"
+          class="action secondary"
           (click)="p.guestLanguage.set(p.language() === 'ar' ? 'en' : 'ar')"
         >
           {{ p.language() === 'ar' ? 'English' : 'العربية' }}
@@ -46,7 +46,7 @@ import { Preferences } from '../features/preferences/preferences';
       @if (!user()) {
         <a routerLink="/register" class="signup">{{ p.t('Create account') }}</a>
       }
-      <a class="btn" [routerLink]="user() ? '/account' : '/login'" (click)="open.set(false)">{{
+      <a class="btn action" [routerLink]="user() ? '/account' : '/login'" (click)="open.set(false)">{{
         p.t(user() ? 'My account' : 'Sign in')
       }}</a>
       <button

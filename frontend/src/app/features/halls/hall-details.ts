@@ -16,7 +16,7 @@ import { Favorites } from './favorites';
       @if (hall(); as h) {
         @if (user()) {
           <button
-            class="secondary"
+            class="action secondary"
             [attr.aria-pressed]="favorites.ids().includes(h.id)"
             (click)="favorites.toggle(h.id)"
           >
@@ -68,7 +68,7 @@ import { Favorites } from './favorites';
           <aside class="surface">
             <h2>{{ p.t('Request a full day') }}</h2>
             <p>{{ +h.dailyPrice }} {{ p.t('ILS / day') }}</p>
-            <a class="btn" routerLink="/login">{{ p.t('Sign in to request a booking') }}</a>
+            <a class="btn action" routerLink="/login">{{ p.t('Sign in to request a booking') }}</a>
           </aside>
         }
       </div>
