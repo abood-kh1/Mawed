@@ -5,4 +5,4 @@
 3. TASK-003 adds sign-up, sign-in, profile edits and admin account management with server-side authorization. See [checks and remaining work](tasks/TASK-003.md). [TASK-003R](tasks/TASK-003R.md) adds token invalidation, login limits, registration validation and admin queries. Preferences and notifications are in TASK-008.
 4. [TASK-004](tasks/TASK-004.md) adds hall management. Next build Hall Services and bulk Availability in parallel using the [ownership contract](API_CONTRACTS.md). TASK-007 implements quotes, booking snapshots and atomic confirmation following [business rules](BUSINESS_RULES.md).
 5. TASK-009 adds dashboards and reports. [TASK-010](tasks/TASK-010.md) connects Geoapify and Resend. Both provider APIs passed live F09 checks. Exercise search and pagination, mobile workflows and user settings.
-6. Review the [traceability table](COURSE_REQUIREMENTS.md), test full workflows and prepare approved deployment, repository, instructor-template PDF and 5–7 minute demo.
+6. Review the course requirements, test full workflows and prepare approved deployment, repository, instructor-template PDF and 5–7 minute demo.

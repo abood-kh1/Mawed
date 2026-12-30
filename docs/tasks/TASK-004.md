@@ -30,4 +30,4 @@ Hall Services and Availability can use separate feature folders. Resolve the par
 
 ## Limits
 
-The existing pg deprecation warning remains. No physical phones or external deployment tested. Images use optional URLs. Booking, services, availability, bulk operations, navigation for unfinished modules and other [course requirements](../COURSE_REQUIREMENTS.md) remain open.
+The existing pg deprecation warning remains. No physical phones or external deployment tested. Images use optional URLs. Booking, services, availability, bulk operations, navigation for unfinished modules and other course requirements remain open.

@@ -2,7 +2,7 @@
 
 17 December 2026. The baseline was clean at 8f5c2ba with four local commits and both lockfiles. After resuming, Docker and both application servers were offline. Existing volumes were restarted. The development database initially had no relations. The PostgreSQL service on port 5432 was left untouched.
 
-Implementation 94dde44 adds backend/src/database entities, initial migration, schemas, index command, lock helper and seed. It registers providers in AppModule, updates npm scripts and TypeScript configuration and adds integration/database.spec.ts. No dependencies or API routes changed. See the [ERD and responsibility boundaries](../DATABASE_DESIGN.md), [architecture](../ARCHITECTURE.md), [setup](../../README.md) and [course mapping](../COURSE_REQUIREMENTS.md).
+Implementation 94dde44 adds backend/src/database entities, initial migration, schemas, index command, lock helper and seed. It registers providers in AppModule, updates npm scripts and TypeScript configuration and adds integration/database.spec.ts. No dependencies or API routes changed. See the [ERD and responsibility boundaries](../DATABASE_DESIGN.md), [architecture](../ARCHITECTURE.md) and [setup](../../README.md).
 
 ## Executed checks
 

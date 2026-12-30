@@ -35,7 +35,7 @@ The database suite still emits the pg overlapping-query deprecation warning seen
 
 ## Course checklist
 
-Numbers 4–6 refer to the [roadmap](../IMPLEMENTATION_ROADMAP.md). The [requirements](../COURSE_REQUIREMENTS.md) list the full criteria.
+Numbers 4–6 refer to the [roadmap](../IMPLEMENTATION_ROADMAP.md).
 
 | Status | Scope |
 |---|---|

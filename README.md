@@ -1,6 +1,6 @@
 # Mawed · موعد
 
-Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes authentication, hall management and full-day booking requests. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/COURSE_REQUIREMENTS.md) and [latest checks](docs/tasks/TASK-007.md).
+Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes authentication, hall management and full-day booking requests. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md) and [latest checks](docs/tasks/TASK-007.md).
 
 ## Prerequisites
 

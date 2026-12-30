@@ -41,4 +41,4 @@ Docker Desktop stopped during the first image extraction. Restarting it and pull
 
 ## Boundaries
 
-See [course traceability](../COURSE_REQUIREMENTS.md). All business features, data constraints, authorization, cloud integrations, deployment, the final academic report and demonstration remain pending. No remote push was made. The next proposed task is TASK-002, subject to explicit approval.
+All business features, data constraints, authorization, cloud integrations, deployment, the final academic report and demonstration remain pending. No remote push was made. The next proposed task is TASK-002, subject to explicit approval.
