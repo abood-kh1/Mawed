@@ -75,6 +75,29 @@ strong {
   }
 }
 
+.hall-photo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 1rem;
+}
+.hall-photo img {
+  width: 8rem;
+  height: 5rem;
+  object-fit: cover;
+  border-radius: 0.65rem;
+}
+.hall-photo small {
+  display: block;
+  color: var(--muted);
+}
+.hall-photo .row {
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+}
 .location {
   display: grid;
   gap: 0.65rem;

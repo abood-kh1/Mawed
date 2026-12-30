@@ -13,7 +13,8 @@ export interface HallInput {
   city: string;
   address: string;
   description: string | null;
-  imageUrl: string | null;
+  imageUrl?: string | null;
+  photo?: File;
   capacity: number;
   dailyPrice: string;
   latitude: number | null;
@@ -22,6 +23,7 @@ export interface HallInput {
 export interface Hall extends HallInput {
   id: string;
   isActive: boolean;
+  imageUrl: string | null;
 }
 export interface HallPage {
   items: Hall[];
@@ -47,10 +49,16 @@ export class HallsService {
   detail(id: string) {
     return this.http.get<Hall>(this.url + '/' + encodeURIComponent(id));
   }
-  save(input: HallInput, id?: string) {
+  save({ photo, ...fields }: HallInput, id?: string) {
+    let body: HallInput | FormData = fields;
+    if (photo) {
+      body = new FormData();
+      body.append('hall', JSON.stringify(fields));
+      body.append('photo', photo);
+    }
     return id
-      ? this.http.patch<Hall>(this.url + '/' + id, input)
-      : this.http.post<Hall>(this.url, input);
+      ? this.http.patch<Hall>(this.url + '/' + id, body)
+      : this.http.post<Hall>(this.url, body);
   }
   toggle(hall: Hall) {
     const url = this.url + '/' + hall.id;

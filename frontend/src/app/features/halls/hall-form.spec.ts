@@ -2,7 +2,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { HallForm } from './hall-form';
-import { HallInput } from './halls.service';
+import { HallInput, HallsService } from './halls.service';
 
 describe('Hall form', () => {
   beforeEach(() => {
@@ -45,7 +45,7 @@ describe('Hall form', () => {
     const component = fixture.componentInstance;
     const saved: HallInput[] = [];
     component.save.subscribe((value) => saved.push(value));
-    component.form.patchValue({ ...hall, description: '', imageUrl: '', capacity: 0 });
+    component.form.patchValue({ ...hall, description: '', capacity: 0 });
     component.submit();
     expect(component.error()).toContain('Capacity');
     component.form.patchValue({ capacity: 100, dailyPrice: '1.005' });
@@ -66,5 +66,36 @@ describe('Hall form', () => {
     fixture.componentInstance.save.subscribe((value) => saved.push(value));
     fixture.componentInstance.submit();
     expect(saved).toEqual([hall]);
+  });
+
+  it('keeps an existing photo unless the owner removes it', () => {
+    const fixture = TestBed.createComponent(HallForm);
+    fixture.componentRef.setInput('hall', { ...hall, imageUrl: 'https://example.test/hall.jpg' });
+    fixture.detectChanges();
+    const form = fixture.componentInstance;
+    const saved: HallInput[] = [];
+    form.save.subscribe((input) => saved.push(input));
+    form.selectPhoto(new File(['text'], 'test.txt', { type: 'text/plain' }));
+    expect(form.error()).toContain('JPG');
+    expect(form.preview()).toBe('https://example.test/hall.jpg');
+    form.submit();
+    expect(saved[0]).not.toHaveProperty('imageUrl');
+    form.removePhoto();
+    form.submit();
+    expect(saved[1].imageUrl).toBeNull();
+  });
+
+  it('sends the photo and typed hall fields together', () => {
+    const photo = new File(['test'], 'hall.jpg', { type: 'image/jpeg' });
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(HallsService)
+      .save({ ...hall, photo })
+      .subscribe();
+    const request = http.expectOne((req) => req.url.endsWith('/halls'));
+    const body = request.request.body as FormData;
+    expect(body.get('photo')).toBe(photo);
+    expect(JSON.parse(String(body.get('hall')))).toEqual(hall);
+    request.flush({ id: 'created' });
+    http.verify();
   });
 });

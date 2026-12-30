@@ -1,5 +1,5 @@
 import { Preferences } from '../preferences/preferences';
-import { Component, inject, input, OnInit, output, signal } from '@angular/core';
+import { Component, inject, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
 
@@ -24,9 +24,38 @@ import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
     <label class="wide"
       >{{ p.t('Description (optional)') }}<textarea formControlName="description"></textarea>
     </label>
-    <label class="wide"
-      >{{ p.t('Image URL (optional)') }}<input type="url" formControlName="imageUrl"
-    /></label>
+    <div class="wide hall-photo">
+      @if (preview()) {
+        <img [src]="preview()" [alt]="p.t('Hall photo')" referrerpolicy="no-referrer" />
+      }
+      <div>
+        <strong>{{ p.t('Hall photo (optional)') }}</strong>
+        <small id="photo-help">{{ p.t('JPG, PNG or WebP, up to 5 MB.') }}</small>
+      </div>
+      <input
+        #picker
+        type="file"
+        hidden
+        accept="image/jpeg,image/png,image/webp"
+        (change)="selectPhoto(picker.files?.[0]); picker.value = ''"
+      />
+      <div class="row">
+        <button
+          type="button"
+          class="secondary"
+          aria-describedby="photo-help"
+          [disabled]="busy()"
+          (click)="picker.click()"
+        >
+          {{ p.t(preview() ? 'Change photo' : 'Choose photo') }}
+        </button>
+        @if (preview()) {
+          <button type="button" class="secondary" [disabled]="busy()" (click)="removePhoto()">
+            {{ p.t('Remove photo') }}
+          </button>
+        }
+      </div>
+    </div>
     <div class="wide location">
       <button type="button" class="secondary" (click)="search()" [disabled]="busy() || searching()">
         {{ p.t(searching() ? 'Searching…' : 'Find coordinates') }}
@@ -60,7 +89,7 @@ import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
       }}<input type="number" step="any" min="-180" max="180" formControlName="longitude"
     /></label>
     @if (error()) {
-      <p class="wide" role="alert">{{ error() }}</p>
+      <p class="wide" role="alert">{{ p.t(error()) }}</p>
     }
     <button [disabled]="busy()">{{ p.t('Save hall') }}</button>
     <button type="button" class="secondary" [disabled]="busy()" (click)="cancel.emit()">
@@ -68,13 +97,15 @@ import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
     </button>
   </form>`,
 })
-export class HallForm implements OnInit {
+export class HallForm implements OnInit, OnDestroy {
   p = inject(Preferences);
   hall = input<Hall | null>(null);
   busy = input(false);
   save = output<HallInput>();
   cancel = output<void>();
   error = signal('');
+  preview = signal('');
+  private photo?: File;
   form = inject(FormBuilder).nonNullable.group({
     name: '',
     city: '',
@@ -82,7 +113,6 @@ export class HallForm implements OnInit {
     capacity: [0, Validators.max(2147483647)],
     dailyPrice: '',
     description: '',
-    imageUrl: '',
     latitude: null as number | null,
     longitude: null as number | null,
   });
@@ -123,8 +153,29 @@ export class HallForm implements OnInit {
   }
   ngOnInit() {
     const h = this.hall();
-    if (h)
-      this.form.patchValue({ ...h, description: h.description ?? '', imageUrl: h.imageUrl ?? '' });
+    if (h) {
+      this.form.patchValue({ ...h, description: h.description ?? '' });
+      this.preview.set(h.imageUrl ?? '');
+    }
+  }
+  selectPhoto(file?: File) {
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size) {
+      return this.error.set('Choose a valid JPG, PNG or WebP photo.');
+    }
+    if (file.size > 5 * 1024 * 1024) return this.error.set('The photo must be 5 MB or smaller.');
+    this.removePhoto();
+    this.photo = file;
+    this.preview.set(URL.createObjectURL(file));
+  }
+  removePhoto() {
+    if (this.photo) URL.revokeObjectURL(this.preview());
+    this.photo = undefined;
+    this.preview.set('');
+    this.error.set('');
+  }
+  ngOnDestroy() {
+    if (this.photo) URL.revokeObjectURL(this.preview());
   }
   submit() {
     const v = this.form.getRawValue();
@@ -134,12 +185,12 @@ export class HallForm implements OnInit {
       return this.error.set('Capacity must be a positive whole number.');
     if (!/^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(v.dailyPrice) || !/[1-9]/.test(v.dailyPrice))
       return this.error.set('Enter a positive price with up to two decimal places.');
-    const imageUrl = v.imageUrl.trim() || null;
-    if (imageUrl && (!URL.canParse(imageUrl) || !/^https?:\/\//i.test(imageUrl)))
-      return this.error.set('Use an HTTP or HTTPS image URL.');
     if (this.form.invalid)
       return this.error.set('Check latitude (−90 to 90) and longitude (−180 to 180).');
     this.error.set('');
-    this.save.emit({ ...v, description: v.description.trim() || null, imageUrl });
+    const input: HallInput = { ...v, description: v.description.trim() || null };
+    if (this.photo) input.photo = this.photo;
+    else if (!this.preview()) input.imageUrl = null;
+    this.save.emit(input);
   }
 }
