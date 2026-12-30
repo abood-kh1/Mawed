@@ -5,6 +5,8 @@
       "account-access": false,
       "hall-browsing": false,
       "hall-filters": false,
+      "hall-photos": false,
+      "hall-location": false,
       "booking-login": false,
       "favorites": false
     }

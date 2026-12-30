@@ -5,6 +5,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { randomBytes, randomUUID } from 'node:crypto';
+import sharp from 'sharp';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { configureHttp } from '../src/config/http';
@@ -87,6 +88,45 @@ it('publishes a new hall using the authenticated owner', async () => {
     .send({ ...input, ownerId: other })
     .expect(400);
 });
+it('saves a photo with the hall and lets its owner replace or remove it', async () => {
+  const image = sharp({ create: { width: 1600, height: 800, channels: 3, background: 'white' } });
+  const png = await image.png().toBuffer();
+  const created = await api()
+    .post(path)
+    .set('Authorization', token(owner))
+    .field('hall', JSON.stringify(input))
+    .attach('photo', png, 'hall.png')
+    .expect(201);
+  const url = path + '/' + created.body.id;
+  const original = created.body.imageUrl;
+  expect(original).toMatch(/^data:image\/webp;base64,/);
+  const saved = Buffer.from(original.split(',')[1], 'base64');
+  expect(await sharp(saved).metadata()).toMatchObject({ format: 'webp', width: 1200, height: 600 });
+  await api().patch(url).set('Authorization', token(owner)).send({ capacity: 200 }).expect(200);
+  expect((await api().get(url).expect(200)).body.imageUrl).toBe(original);
+
+  const replace = (user: string) =>
+    api().patch(url).set('Authorization', token(user)).field('hall', '{}');
+  const jpeg = await image.negate().jpeg().toBuffer();
+  await replace(other).attach('photo', jpeg, 'new.jpg').expect(403);
+  expect((await api().get(url).expect(200)).body.imageUrl).toBe(original);
+  await replace(owner).attach('photo', jpeg, 'new.jpg').expect(200);
+  expect((await api().get(url).expect(200)).body.imageUrl).not.toBe(original);
+  await api().patch(url).set('Authorization', token(owner)).send({ imageUrl: null }).expect(200);
+  expect((await api().get(url).expect(200)).body.imageUrl).toBeNull();
+});
+
+it('checks the role, hall fields, file contents and upload size before creating a hall', async () => {
+  const upload = (user: string, fields = JSON.stringify(input)) =>
+    api().post(path).set('Authorization', token(user)).field('hall', fields);
+  const bad = Buffer.from('not a photo');
+  await upload(customer).attach('photo', bad, 'photo.png').expect(403);
+  await upload(owner, 'invalid').attach('photo', bad, 'photo.png').expect(400);
+  await upload(owner, JSON.stringify({ ...input, ownerId: other })).expect(400);
+  await upload(owner).attach('photo', bad, 'photo.jpg').expect(400);
+  await upload(owner).attach('photo', Buffer.alloc(5 * 1024 * 1024 + 1), 'large.png').expect(413);
+});
+
 it('allows edits only by the owner', async () => {
   const id = await create(),
     url = path + '/' + id;

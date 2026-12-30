@@ -36,6 +36,8 @@ Both lists return `{items,page,limit,total,totalPages}`. Defaults are page 1, li
 
 Create requires trimmed nonempty name (160), city (100), address (300), capacity (integer 1–2147483647) and dailyPrice (positive decimal string, up to 12 whole digits and two fractional digits, e.g. "950.50"). Optional fields are description, latitude (number −90…90), longitude (number −180…180) and imageUrl (HTTP/HTTPS without credentials). Use null to clear optional values. PATCH accepts a nonempty subset plus optional boolean isActive. Results include id, ownerId, isActive, createdAt and updatedAt. Never submit IDs or timestamps. No user object is joined.
 
+For a photo, POST or PATCH accepts `multipart/form-data` with the usual fields as JSON in `hall` and one file in `photo` (JPG, PNG or WebP, up to 5 MB and 36 megapixels). The server saves the resized WebP with the hall and returns a data URL in `imageUrl`. Omit the image fields on PATCH to keep the photo or send `{"imageUrl":null}` to remove it.
+
 #### Ownership for Hall Services and Availability
 
 Use the same AuthGuard and RolesGuard. Derive the caller ID from CurrentUser. Require OWNER for management and compare hall.ownerId with user.id after acquiring lockHall on the transaction manager. Look up a service's parent hall on the server. For availability changes check the current hall and booking state under that same lock. Return 401 for missing or expired credentials, 403 for other roles or owners and 404 for missing halls. ADMIN has public read access only. Inactive halls stay manageable by their owner. Public child reads must check parent visibility. Hall Services below follows this contract. Availability is still planned.

@@ -10,12 +10,14 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { User } from '../../database/entities';
 import { AuthGuard, CurrentUser, Roles, RolesGuard } from '../auth/auth.guard';
 import { CreateHallDto, EditHallDto, HallQuery } from './dto';
+import { hallPhoto, HallUpload, Photo } from './hall-photo';
 import { HallsService } from './halls.service';
 
 const OwnerOnly = () =>
@@ -41,16 +43,27 @@ export class HallsController {
   }
   @Post()
   @OwnerOnly()
-  create(@CurrentUser() user: User, @Body() input: CreateHallDto) {
+  @ApiConsumes('application/json', 'multipart/form-data')
+  @HallUpload()
+  async create(
+    @CurrentUser() user: User,
+    @Body() input: CreateHallDto,
+    @UploadedFile() photo?: Photo,
+  ) {
+    if (photo) input.imageUrl = await hallPhoto(photo);
     return this.halls.create(user.id, input);
   }
   @Patch(':id')
   @OwnerOnly()
-  edit(
+  @ApiConsumes('application/json', 'multipart/form-data')
+  @HallUpload()
+  async edit(
     @CurrentUser() user: User,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() input: EditHallDto,
+    @UploadedFile() photo?: Photo,
   ) {
+    if (photo) input.imageUrl = await hallPhoto(photo);
     return this.halls.edit(user.id, id, input);
   }
   @Delete(':id')
