@@ -7,12 +7,13 @@ export const routes: Routes = [
   {
     path: 'settings',
     canActivate: [() => !!inject(Session).user() || inject(Router).parseUrl('/login')],
-    loadComponent: () => import('./features/preferences/settings').then(m => m.SettingsPage),
+    loadComponent: () => import('./features/preferences/settings').then((m) => m.SettingsPage),
   },
   {
     path: 'notifications',
     canActivate: [() => !!inject(Session).user() || inject(Router).parseUrl('/login')],
-    loadComponent: () => import('./features/preferences/notifications').then(m => m.NotificationsPage),
+    loadComponent: () =>
+      import('./features/preferences/notifications').then((m) => m.NotificationsPage),
   },
   {
     path: 'dashboard',
@@ -23,6 +24,11 @@ export const routes: Routes = [
     path: 'bookings',
     canActivate: [() => !!inject(Session).user() || inject(Router).parseUrl('/login')],
     loadComponent: () => import('./features/bookings/bookings.page').then((m) => m.BookingsPage),
+  },
+  {
+    path: 'favorites',
+    canActivate: [() => !!inject(Session).user() || inject(Router).parseUrl('/login')],
+    loadComponent: () => import('./features/halls/favorites.page').then((m) => m.FavoritesPage),
   },
   {
     path: 'halls',
@@ -44,8 +50,14 @@ export const routes: Routes = [
     loadComponent: () => import('./features/halls/halls.page').then((m) => m.HallsPage),
   },
   { path: '', pathMatch: 'full', component: Landing },
-  { path:'forgot-password', loadComponent:()=>import('./features/auth/recovery.page').then(m=>m.RecoveryPage) },
-  { path:'reset-password', loadComponent:()=>import('./features/auth/recovery.page').then(m=>m.RecoveryPage) },
+  {
+    path: 'forgot-password',
+    loadComponent: () => import('./features/auth/recovery.page').then((m) => m.RecoveryPage),
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./features/auth/recovery.page').then((m) => m.RecoveryPage),
+  },
   {
     path: 'login',
     canActivate: [() => !inject(Session).user() || inject(Router).parseUrl('/account')],

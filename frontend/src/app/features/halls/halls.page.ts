@@ -1,8 +1,10 @@
 import { Preferences } from '../preferences/preferences';
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DestroyRef } from '@angular/core';
 import { Session } from '../auth/session';
 import { Hall, HallsService, HallPage, HallInput } from './halls.service';
 import { HallForm } from './hall-form';
@@ -35,10 +37,25 @@ export class HallsPage implements OnInit {
   editing = signal<Hall | null>(null);
   showForm = signal(false);
 
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private destroy = inject(DestroyRef);
+  private request?: Subscription;
+  advanced = signal(false);
+  filtered = signal(false);
   ngOnInit() {
-    this.load(1);
+    if (this.mine) return this.load(1);
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe((params) => {
+      this.filters.reset();
+      for (const key of Object.keys(this.filters.controls)) {
+        if (params.has(key)) this.filters.get(key)?.setValue(params.get(key));
+      }
+      const page = Number(params.get('page'));
+      this.advanced.set(!!(params.get('minPrice') || params.get('maxPrice')));
+      this.apply(page > 0 && Number.isInteger(page) ? page : 1, false);
+    });
   }
-  apply() {
+  apply(page = 1, update = true) {
     const values = this.filters.getRawValue();
     if (
       values.minCapacity &&
@@ -54,19 +71,46 @@ export class HallsPage implements OnInit {
       return this.error.set('Enter prices with up to two decimal places.');
     }
     this.applied = Object.fromEntries(Object.entries(values).filter(([, value]) => value.trim()));
-    this.load(1);
+    this.filtered.set(
+      !!(values.search || values.city || values.minCapacity || values.minPrice || values.maxPrice),
+    );
+    if (update) {
+      const queryParams = { ...this.applied, page };
+      if (
+        this.router.serializeUrl(
+          this.router.createUrlTree([], { relativeTo: this.route, queryParams }),
+        ) !== this.router.url
+      ) {
+        void this.router.navigate([], { relativeTo: this.route, queryParams });
+        return;
+      }
+    }
+    this.load(page);
+  }
+  turn(page: number) {
+    if (this.mine) this.load(page);
+    else
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { ...this.applied, page },
+      });
+    window.scrollTo({ top: 0 });
   }
   load(page: number) {
+    this.request?.unsubscribe();
     this.busy.set(true);
     this.error.set('');
     this.page.set(null);
-    this.halls.list(this.mine, page, this.applied).subscribe({
-      next: (result) => {
-        this.page.set(result);
-        this.busy.set(false);
-      },
-      error: (e) => this.fail(e),
-    });
+    this.request = this.halls
+      .list(this.mine, page, this.applied)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (result) => {
+          this.page.set(result);
+          this.busy.set(false);
+        },
+        error: (e) => this.fail(e),
+      });
   }
   open(hall: Hall | null) {
     this.notice.set('');

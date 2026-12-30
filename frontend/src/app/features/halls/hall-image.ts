@@ -21,7 +21,7 @@ import { Component, input, signal } from '@angular/core';
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: var(--fit,cover);
     }
     .placeholder {
       object-fit: contain;

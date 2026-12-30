@@ -5,46 +5,84 @@ import { Hall, HallsService } from './halls.service';
 import { HallImage } from './hall-image';
 import { Session } from '../auth/session';
 import { BookingForm } from '../bookings/booking-form';
+import { Favorites } from './favorites';
 
 @Component({
   imports: [RouterLink, HallImage, BookingForm],
-  styleUrl: './halls.css',
-  template: ` <a routerLink="/halls">{{ p.t('All halls') }}</a>
+  styleUrl: './hall-details.css',
+  template: `
+    <nav>
+      <a routerLink="/halls">{{ p.t('All halls') }}</a>
+      @if (hall(); as h) {
+        @if (user()) {
+          <button
+            class="secondary"
+            [attr.aria-pressed]="favorites.ids().includes(h.id)"
+            (click)="favorites.toggle(h.id)"
+          >
+            {{ favorites.ids().includes(h.id) ? '♥' : '♡' }} {{ p.t('Favorites') }}
+          </button>
+        }
+      }
+    </nav>
     @if (hall(); as h) {
-      <div class="details">
-        <article class="detail">
-          <app-hall-image [url]="h.imageUrl" />
-          <div class="body">
-            <h1>{{ h.name }}</h1>
-            <p>{{ h.address }} · {{ h.city }}</p>
-            <strong>{{ h.dailyPrice }} {{ p.t('ILS / day') }}</strong> · {{ h.capacity }}
-            {{ p.t('guests') }}
-            @if (h.description) {
-              <p>{{ h.description }}</p>
-            }
-            @if (h.latitude !== null) {
-              <p>Latitude {{ h.latitude }}</p>
-            }
-            @if (h.longitude !== null) {
-              <p>Longitude {{ h.longitude }}</p>
-            }
+      <button class="gallery" (click)="photo.showModal()" [attr.aria-label]="p.t('Enlarge photo')">
+        <app-hall-image [url]="h.imageUrl" /><span>⤢ {{ p.t('Enlarge photo') }}</span>
+      </button>
+      <dialog #photo (click)="photo.close()">
+        <app-hall-image [url]="h.imageUrl" /><button [attr.aria-label]="p.t('Close')">×</button>
+      </dialog>
+      <div class="layout">
+        <article>
+          <h1>{{ h.name }}</h1>
+          <p>{{ h.city }} · {{ h.address }}</p>
+          <div class="facts">
+            <div>
+              {{ p.t('Capacity') }}<strong>{{ h.capacity }} {{ p.t('guests') }}</strong>
+            </div>
+            <div>
+              {{ p.t('Daily price')
+              }}<strong
+                ><bdi>{{ +h.dailyPrice }} ₪</bdi></strong
+              >
+            </div>
           </div>
+          @if (h.description) {
+            <h2>{{ p.t('About the hall') }}</h2>
+            <p>{{ h.description }}</p>
+          }
+          @if (h.latitude != null && h.longitude != null) {
+            <a
+              [href]="
+                'https://www.google.com/maps/search/?api=1&query=' + h.latitude + ',' + h.longitude
+              "
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ p.t('View on map') }} ↗</a
+            >
+          }
         </article>
         @if (user()?.role === 'CUSTOMER') {
           <app-booking-form [hall]="h" />
         } @else if (!user()) {
-          <a routerLink="/login">{{ p.t('Sign in to request a booking') }}</a>
+          <aside class="surface">
+            <h2>{{ p.t('Request a full day') }}</h2>
+            <p>{{ +h.dailyPrice }} {{ p.t('ILS / day') }}</p>
+            <a class="btn" routerLink="/login">{{ p.t('Sign in to request a booking') }}</a>
+          </aside>
         }
       </div>
     } @else if (error()) {
-      <p role="alert">{{ error() }}</p>
+      <div class="empty" role="alert">{{ p.t(error()) }}</div>
     } @else {
-      <p role="status">Loading hall…</p>
-    }`,
+      <div class="shimmer" role="status" [attr.aria-label]="p.t('Please wait…')"></div>
+    }
+  `,
 })
 export class HallDetails {
   p = inject(Preferences);
   user = inject(Session).user;
+  favorites = inject(Favorites);
   hall = signal<Hall | null>(null);
   error = signal('');
   constructor() {
