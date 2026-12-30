@@ -15,7 +15,11 @@ import { Preferences } from '../features/preferences/preferences';
         p.t('Home')
       }}</a>
       <a routerLink="/halls" routerLinkActive="active">{{ p.t('Browse halls') }}</a>
+      @if (!user()) {
+        <a routerLink="/" fragment="steps">{{ p.t('How it works') }}</a>
+      }
       @if (user(); as u) {
+        <a routerLink="/favorites" routerLinkActive="active">♡ {{ p.t('Favorites') }}</a>
         @if (u.role === 'OWNER') {
           <a routerLink="/my-halls" routerLinkActive="active">{{ p.t('My halls') }}</a>
         }
@@ -33,13 +37,16 @@ import { Preferences } from '../features/preferences/preferences';
     <div class="actions">
       @if (!user()) {
         <button
-          class="secondary"
+          class="action secondary"
           (click)="p.guestLanguage.set(p.language() === 'ar' ? 'en' : 'ar')"
         >
           {{ p.language() === 'ar' ? 'English' : 'العربية' }}
         </button>
       }
-      <a class="btn" [routerLink]="user() ? '/account' : '/login'" (click)="open.set(false)">{{
+      @if (!user()) {
+        <a routerLink="/register" class="signup">{{ p.t('Create account') }}</a>
+      }
+      <a class="btn action" [routerLink]="user() ? '/account' : '/login'" (click)="open.set(false)">{{
         p.t(user() ? 'My account' : 'Sign in')
       }}</a>
       <button

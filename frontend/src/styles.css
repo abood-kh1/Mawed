@@ -1,5 +1,6 @@
 :root {
   --rose: #c17b7f;
+  --rose-dark: #a86267;
   --accent: #984e57;
   --gold: #c4a05c;
   --blush: #f5e8e4;
@@ -135,6 +136,58 @@ button:disabled {
   outline: 3px solid var(--gold);
   outline-offset: 3px;
 }
+
+.action {
+  min-height: 2.55rem;
+  padding: 0.35rem 1.15rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--rose);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 700;
+  -webkit-text-stroke: 0.35px currentColor;
+  paint-order: stroke fill;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%);
+  transition:
+    transform 200ms,
+    background-color 200ms,
+    color 200ms,
+    box-shadow 200ms,
+    filter 200ms;
+}
+.action.secondary {
+  border: 1.5px solid var(--rose);
+  background: var(--panel);
+  color: var(--rose);
+  box-shadow: none;
+}
+.action:hover:not(:disabled) {
+  background: var(--rose-dark);
+  color: white;
+  box-shadow: 0 10px 22px rgb(193 123 127 / 32%);
+  filter: brightness(1.03);
+}
+.action.secondary:hover:not(:disabled) {
+  background: var(--rose);
+  filter: none;
+  box-shadow: 0 10px 22px rgb(193 123 127 / 28%);
+}
+.action:active:not(:disabled) {
+  box-shadow: 0 2px 8px rgb(193 123 127 / 20%);
+}
+.action:focus-visible {
+  outline: 2px solid var(--rose-dark);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .action:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .action:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
 label {
   display: grid;
   gap: 0.35rem;
@@ -259,4 +312,54 @@ tbody tr:hover {
   }
 }
 
-main.auth-screen { width:100%; padding:0 }
+main.auth-screen {
+  width: 100%;
+  padding: 0;
+}
+
+main:has(app-landing) {
+  width: 100%;
+  padding: 0;
+}
+.site-footer {
+  background: color-mix(in srgb, var(--blush) 48%, var(--paper));
+  font-size: 0.9rem;
+}
+.site-footer nav {
+  gap: 1.4rem;
+}
+.empty {
+  text-align: center;
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  padding: 2.6rem 1rem;
+  border-radius: 1rem;
+  grid-column: 1/-1;
+}
+.shimmer {
+  background: linear-gradient(110deg, var(--blush) 15%, var(--paper) 45%, var(--blush) 65%);
+  background-size: 250%;
+  height: 21rem;
+  border-radius: 1rem;
+  animation: pulse 1.6s linear infinite;
+}
+@keyframes pulse {
+  to {
+    background-position: 200%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
+}
+@media (max-width: 42rem) {
+  .site-footer .row {
+    justify-content: center;
+  }
+  .site-footer nav {
+    width: 100%;
+    justify-content: center;
+    gap: 0.85rem;
+  }
+}

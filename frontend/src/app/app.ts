@@ -1,19 +1,31 @@
 import { SiteHeader } from './shared/site-header';
 import { Component, computed, effect, inject } from '@angular/core';
-import { RouterOutlet, Router } from '@angular/router';
+import { RouterLink, RouterOutlet, Router } from '@angular/router';
 import { Session } from './features/auth/session';
 import { Preferences } from './features/preferences/preferences';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SiteHeader],
+  imports: [RouterOutlet, SiteHeader, RouterLink],
   template: `@if (!authScreen()) {
       <app-site-header />
     }
     <main [class.auth-screen]="authScreen()"><router-outlet /></main>
     @if (!authScreen()) {
-      <footer class="wrap site-footer">
-        <strong>{{ p.t('Mawed') }}</strong>{{ p.t('Wedding hall booking') }}
+      <footer class="site-footer">
+        <div class="wrap row">
+          <a routerLink="/" class="row"
+            ><img width="38" src="rings.svg" alt="" /><strong>{{ p.t('Mawed') }}</strong></a
+          >
+          <nav>
+            <a routerLink="/halls">{{ p.t('Browse halls') }}</a
+            ><a routerLink="/" fragment="steps">{{ p.t('How it works') }}</a>
+            <a [routerLink]="session.user() ? '/account' : '/login'">{{
+              p.t(session.user() ? 'My account' : 'Sign in')
+            }}</a>
+          </nav>
+          <small>© {{ year }} {{ p.t('Mawed') }}</small>
+        </div>
       </footer>
     }`,
 })
@@ -22,7 +34,8 @@ export class App {
   authScreen() {
     return /^\/(login|register|forgot-password|reset-password)(?:[?#]|$)/.test(this.router.url);
   }
-  private session = inject(Session);
+  year = new Date().getFullYear();
+  protected session = inject(Session);
   private userId = computed(() => this.session.user()?.id);
   p = inject(Preferences);
   constructor() {

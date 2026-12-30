@@ -1,0 +1,111 @@
+nav {
+  margin-bottom: 1rem;
+  min-height: 2.5rem;
+}
+nav button {
+  font-size: 0.85rem;
+}
+.gallery {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  display: block;
+}
+.gallery span,
+dialog button {
+  position: absolute;
+  inset-inline-end: 1rem;
+  bottom: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  background: var(--panel);
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+.gallery app-hall-image {
+  height: clamp(15rem, 36vw, 30rem);
+}
+dialog {
+  width: min(96%, 65rem);
+  background: var(--panel);
+  border: 0;
+  padding: 0;
+  border-radius: 1rem;
+}
+dialog::backdrop {
+  background: #201113cc;
+}
+dialog app-hall-image {
+  height: 80svh;
+  --fit: contain;
+}
+dialog button {
+  font-size: 1.4rem;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+article:only-child {
+  grid-column: 1/-1;
+}
+article,
+aside {
+  padding: 1.5rem;
+}
+h1,
+h2 {
+  color: var(--accent);
+  margin: 0;
+}
+h1 {
+  font-size: 1.65rem;
+}
+h2 {
+  font-size: 1.1rem;
+}
+p {
+  line-height: 1.85;
+  white-space: pre-line;
+}
+.facts {
+  display: flex;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.facts div {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 0.8rem;
+  border-radius: 0.9rem;
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+aside,
+app-booking-form {
+  position: sticky;
+  top: 5rem;
+}
+@media (max-width: 54rem) {
+  .layout {
+    grid-template-columns: 100%;
+  }
+  article,
+  aside {
+    padding: 1rem;
+  }
+  .facts {
+    gap: 0.5rem;
+  }
+}

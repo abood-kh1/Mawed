@@ -51,7 +51,7 @@ describe('Landing', () => {
     request().flush(null, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
     expect(page.textContent).toContain('Backend unavailable');
-    page.querySelector('button')!.click();
+    page.querySelector<HTMLButtonElement>('.connection button')!.click();
     request().flush({ status: 'ok', service: 'other' });
     fixture.detectChanges();
     expect(page.textContent).toContain('Backend unavailable');

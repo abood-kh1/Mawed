@@ -63,11 +63,11 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
           <h2>{{ p.t('Total') }} {{ q.totalPrice }} ILS</h2>
           <p>{{ p.t('The owner will review your request. The day is reserved only after confirmation.') }}</p>
         </div>
-        <button class="wide" type="button" [disabled]="busy()" (click)="submit()">
+        <button class="action wide" type="button" [disabled]="busy()" (click)="submit()">
           {{ p.t('Submit request') }}
         </button>
       } @else {
-        <button class="wide" [disabled]="busy()">{{ p.t('Check price and availability') }}</button>
+        <button class="action wide" [disabled]="busy()">{{ p.t('Check price and availability') }}</button>
       }
       @if (error()) {
         <p class="wide" role="alert">{{ error() }}</p>

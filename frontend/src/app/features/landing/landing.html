@@ -1,51 +1,157 @@
 <section class="hero">
   <img src="ballroom.jpg" alt="" fetchpriority="high" />
+  <svg class="wave" viewBox="0 0 1536 760" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="satin" x2="100%" y2="100%">
+        <stop stop-color="var(--panel)" />
+        <stop offset=".48" stop-color="var(--paper)" />
+        <stop offset="1" stop-color="var(--blush)" />
+      </linearGradient>
+      <linearGradient id="trim">
+        <stop stop-color="#e2c98a" />
+        <stop offset=".45" stop-color="#c4a05c" />
+        <stop offset="1" stop-color="#e2c98a" />
+      </linearGradient>
+    </defs>
+    <path
+      fill="url(#satin)"
+      d="M0 0H560C680 25 790 120 710 220C660 300 580 400 550 500C525 580 580 650 720 710C860 760 1000 760 1140 760H0Z"
+    />
+    <path
+      fill="none"
+      stroke="url(#trim)"
+      stroke-width="2.4"
+      d="M560 2C680 28 790 120 710 220C660 300 580 400 550 500C525 580 580 650 720 710C860 760 1000 760 1120 760"
+    />
+  </svg>
   <div class="copy">
-    <div class="tag">{{ p.t('Wedding hall booking') }}</div>
-    <h1>{{ p.t('Find your wedding hall') }}</h1>
-    <h2>{{ p.t('Your day starts here') }}</h2>
+    <h1>{{ p.t('Your day starts here') }}</h1>
+    <strong>{{ p.t('Mawed') }}</strong>
     <p>{{ p.t('Compare halls, choose your date and request a full day.') }}</p>
-    <a class="btn" routerLink="/halls"
-      >{{ p.t('Browse halls') }}
-      <span aria-hidden="true">{{ p.language() === 'ar' ? '←' : '→' }}</span></a
-    >
+    <div class="hero-actions">
+      <a class="btn action" routerLink="/halls"
+        >{{ p.t('Find your wedding hall') }}
+        <span aria-hidden="true">{{ p.language() === 'ar' ? '←' : '→' }}</span></a
+      >
+      <a class="btn action secondary" routerLink="/" fragment="explore">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" stroke-width="1.7" />
+          <path
+            d="m15.6 8.4-2 5.2-5.2 2 2-5.2 5.2-2Z"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          /></svg
+        >{{ p.t('Explore halls') }}</a
+      >
+    </div>
   </div>
 </section>
-@if (halls().length) {
-  <section>
-    <header>
+<section class="block" id="explore">
+  <header>
+    <div>
       <h2>{{ p.t('Explore halls') }}</h2>
-      <a routerLink="/halls">{{ p.t('View all') }}</a>
-    </header>
+      <p>{{ p.t('Compare prices, cities and capacity.') }}</p>
+    </div>
+    <a routerLink="/halls">{{ p.t('View all') }} {{ p.language() === 'ar' ? '←' : '→' }}</a>
+  </header>
+  <div class="cards categories">
+    @for (item of categories; track item.title) {
+      <a routerLink="/halls" [queryParams]="item.params">
+        <img [src]="item.image" loading="lazy" alt="" />
+        <span
+          ><b aria-hidden="true">{{ p.language() === 'ar' ? '↖' : '↗' }}</b
+          >{{ p.t(item.title) }}</span
+        >
+      </a>
+    }
+  </div>
+</section>
+<section class="block">
+  <header>
+    <h2>{{ p.t('Wedding halls') }}</h2>
+    <div class="row">
+      @for (option of orders; track option.label) {
+        <button class="action" [attr.aria-pressed]="sort() === option.label" (click)="list(option)">
+          {{ p.t(option.label) }}
+        </button>
+      }
+    </div>
+  </header>
+  @if (loading()) {
+    <div class="cards" role="status">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="shimmer"></div>
+      }
+    </div>
+  } @else if (halls().length) {
     <div class="cards">
       @for (h of halls(); track h.id) {
         <app-hall-card [hall]="h" />
       }
     </div>
-  </section>
-}
-<section class="steps">
-  <h2>{{ p.t('How it works') }}</h2>
-  <div class="cards">
-    @for (step of steps; track step[0]) {
-      <div>
-        <b>0{{ $index + 1 }}</b>
-        <h3>{{ p.t(step[0]) }}</h3>
-        <p>{{ p.t(step[1]) }}</p>
-      </div>
+    <div class="center">
+      <a class="btn action secondary" routerLink="/halls" [queryParams]="orderParams">{{
+        p.t('All halls')
+      }}</a>
+    </div>
+  } @else if (state() === 'connected') {
+    <div class="empty">
+      <img src="rings.svg" alt="" width="52" />
+      @if (listFailed()) {
+        <p>{{ p.t('Could not load halls.') }}</p>
+        <button class="action" (click)="list(orders[0])">{{ p.t('Try again') }}</button>
+      } @else {
+        <p>{{ p.t('No halls have been published yet.') }}</p>
+      }
+    </div>
+  }
+  <div class="connection" role="status">
+    @switch (state()) {
+      @case ('checking') {
+        {{ p.t('Checking connection…') }}
+      }
+      @case ('connected') {
+        <span class="sr">{{ p.t('Backend connected') }}</span>
+      }
+      @case ('unavailable') {
+        {{ p.t('Backend unavailable') }}
+        <button class="action" (click)="check()">{{ p.t('Try again') }}</button>
+      }
     }
   </div>
 </section>
-<div role="status" [attr.data-state]="state()">
-  @switch (state()) {
-    @case ('checking') {
-      {{ p.t('Checking connection…') }}
-    }
-    @case ('connected') {
-      {{ p.t('Backend connected') }}
-    }
-    @case ('unavailable') {
-      {{ p.t('Backend unavailable') }} <button (click)="check()">{{ p.t('Try again') }}</button>
-    }
-  }
-</div>
+<section class="steps" id="steps">
+  <div class="block">
+    <h2>{{ p.t('How it works') }}</h2>
+    <div class="cards">
+      @for (step of steps; track step[0]) {
+        <div>
+          <b>0{{ $index + 1 }}</b>
+          <h3>{{ p.t(step[0]) }}</h3>
+          <p>{{ p.t(step[1]) }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+<section class="block story">
+  <img src="home/story-collage.webp" alt="" loading="lazy" />
+  <div>
+    <h2>{{ p.t('Make the day yours') }}</h2>
+    <p>
+      {{
+        p.t(
+          'From the first visit to the final guest list, keep your venue and booking details together.'
+        )
+      }}
+    </p>
+    <a class="btn action" routerLink="/halls">{{ p.t('Browse halls') }}</a>
+  </div>
+</section>
