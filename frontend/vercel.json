@@ -3,7 +3,10 @@
   "git": {
     "deploymentEnabled": {
       "account-access": false,
-      "hall-browsing": false
+      "hall-browsing": false,
+      "hall-filters": false,
+      "booking-login": false,
+      "favorites": false
     }
   },
   "rewrites": [
