@@ -34,7 +34,8 @@ describe('Hall search', () => {
     await harness.navigateByUrl('/halls?sort=capacity&direction=DESC&page=2');
     expect(search().get('sort')).toBe('capacity');
     const form = harness.routeNativeElement!.querySelector('form')!;
-    expect(form.querySelector<HTMLSelectElement>('[formControlName="direction"]')?.value).toBe('DESC');
+    const order = form.querySelector<HTMLSelectElement>('[formControlName="direction"]');
+    expect(order?.value).toBe('DESC');
     form.querySelector<HTMLButtonElement>('button[aria-expanded]')!.click();
     harness.detectChanges();
     const reset = Array.from(form.querySelectorAll('button')).find(
@@ -48,5 +49,20 @@ describe('Hall search', () => {
     expect(params.get('sort')).toBe('dailyPrice');
     expect(params.get('direction')).toBe('ASC');
     expect(form.textContent).not.toContain('Reset');
+  });
+
+  it('rejects a reversed price range and allows the same price at both ends', async () => {
+    const page = await harness.navigateByUrl('/halls?minPrice=120.11&maxPrice=120.1', HallsPage);
+    http.expectNone((req) => req.url.endsWith('/halls'));
+    const alert = () => harness.routeNativeElement!.querySelector('[role="alert"]');
+    expect(alert()?.textContent).toContain('Minimum price exceeds maximum');
+
+    page.filters.controls.minPrice.setValue('120.10');
+    page.apply();
+    await harness.fixture.whenStable();
+    const params = search();
+    expect(params.get('minPrice')).toBe('120.10');
+    expect(params.get('maxPrice')).toBe('120.1');
+    expect(alert()).toBeNull();
   });
 });

@@ -95,6 +95,7 @@ const arabic: Record<string, string> = {
   'Could not load the hall.': 'تعذر تحميل القاعة.',
   'Enter a positive whole number for guests.': 'أدخل عدد ضيوف صحيحًا أكبر من صفر.',
   'Enter prices with up to two decimal places.': 'أدخل السعر بمنزلتين عشريتين على الأكثر.',
+  'Minimum price exceeds maximum': 'لا يمكن أن يتجاوز الحد الأدنى للسعر الحد الأعلى.',
   Active: 'نشطة',
   Inactive: 'غير نشطة',
   Deactivate: 'تعطيل',

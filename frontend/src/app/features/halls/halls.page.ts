@@ -61,6 +61,9 @@ export class HallsPage implements OnInit {
   }
   apply(page = 1, update = true) {
     const values = this.filters.getRawValue();
+    this.filtered.set(
+      !!(values.search || values.city || values.minCapacity || values.minPrice || values.maxPrice),
+    );
     if (
       values.minCapacity &&
       (!/^[1-9]\d*$/.test(values.minCapacity) || Number(values.minCapacity) > 2147483647)
@@ -74,10 +77,10 @@ export class HallsPage implements OnInit {
     ) {
       return this.error.set('Enter prices with up to two decimal places.');
     }
+    if (values.minPrice && values.maxPrice && Number(values.minPrice) > Number(values.maxPrice)) {
+      return this.error.set('Minimum price exceeds maximum');
+    }
     this.applied = Object.fromEntries(Object.entries(values).filter(([, value]) => value.trim()));
-    this.filtered.set(
-      !!(values.search || values.city || values.minCapacity || values.minPrice || values.maxPrice),
-    );
     if (update) {
       const queryParams = { ...this.applied, page };
       if (
