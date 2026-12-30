@@ -92,7 +92,9 @@ import { HallServiceItem, HallServicesApi } from '../hall-services/hall-services
           <aside class="surface">
             <h2>{{ p.t('Request a full day') }}</h2>
             <p>{{ +h.dailyPrice }} {{ p.t('ILS / day') }}</p>
-            <a class="btn action" routerLink="/login">{{ p.t('Sign in to request a booking') }}</a>
+            <a class="btn action" routerLink="/login" [queryParams]="{ hall: h.id }">
+              {{ p.t('Sign in to request a booking') }}
+            </a>
           </aside>
         }
       </div>

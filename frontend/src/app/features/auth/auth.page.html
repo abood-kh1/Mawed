@@ -9,7 +9,7 @@
   @if (created()) {
     <h1 id="auth-title">{{ p.t('Account created') }}</h1>
     <p role="status">{{ p.t('Sign in with your new account.') }}</p>
-    <a class="btn" routerLink="/login">{{ p.t('Sign in') }}</a>
+    <a class="btn" routerLink="/login" [queryParams]="booking">{{ p.t('Sign in') }}</a>
   } @else {
     <h1 id="auth-title">{{ p.t(registering ? 'Create account' : 'Welcome back') }}</h1>
     @if (registering && !selected()) {
@@ -106,12 +106,15 @@
         </button>
       </form>
       @if (!busy()) {
-        <app-google-button [role]="registering ? form.controls.role.value : undefined" />
+        <app-google-button
+          [role]="registering ? form.controls.role.value : undefined"
+          (signedIn)="afterLogin()"
+        />
       }
     }
     <p class="switch">
       {{ p.t(registering ? 'Already have an account?' : 'New to Mawed?') }}
-      <a [routerLink]="registering ? '/login' : '/register'">{{
+      <a [routerLink]="registering ? '/login' : '/register'" [queryParams]="booking">{{
         p.t(registering ? 'Sign in' : 'Create an account')
       }}</a>
     </p>

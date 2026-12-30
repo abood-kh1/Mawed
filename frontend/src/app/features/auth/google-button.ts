@@ -1,7 +1,6 @@
-import { Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { Preferences } from '../preferences/preferences';
 import { Session } from './session';
@@ -57,13 +56,13 @@ function loadGoogle() {
 export class GoogleButton {
   role = input<'OWNER' | 'CUSTOMER'>();
   link = input(false);
+  signedIn = output<void>();
   button = viewChild.required<ElementRef<HTMLElement>>('button');
   p = inject(Preferences);
   available = signal(false);
   busy = signal(false);
   message = signal('');
   private session = inject(Session);
-  private router = inject(Router);
   private destroy = inject(DestroyRef);
   private http = inject(HttpClient);
 
@@ -108,7 +107,7 @@ export class GoogleButton {
           if (this.link()) {
             this.message.set('Google account linked.');
             this.available.set(false);
-          } else void this.router.navigateByUrl('/account', { replaceUrl: true });
+          } else this.signedIn.emit();
         },
         error: (err) => {
           this.busy.set(false);

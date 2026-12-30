@@ -14,6 +14,8 @@ describe('Account pages', () => {
     role: 'OWNER', isActive: true, phone: null,
   };
   const admin: Account = { ...owner, id: 'admin', email: 'admin@example.test', role: 'ADMIN' };
+  const customer: Account = { ...owner, id: 'customer', email: 'customer@example.test', role: 'CUSTOMER' };
+  const hall = 'a1000000-0000-4000-8000-000000000010';
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
 
@@ -53,6 +55,55 @@ describe('Account pages', () => {
     http.expectOne(api + '/auth/me').flush(user);
     harness.detectChanges();
   }
+
+  async function signIn(user: Account) {
+    fill('email', user.email);
+    fill('password', 'fixture');
+    click('Sign in');
+    http.expectOne(api + '/auth/login').flush({ user, accessToken: 'fixture' });
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+  }
+
+  it('keeps the selected hall through registration and sign-in', async () => {
+    await harness.navigateByUrl('/login?hall=' + hall + '&extra=ignored');
+    expect(page().querySelector('.switch a')?.getAttribute('href')).toBe('/register?hall=' + hall);
+    await harness.navigateByUrl('/register?hall=' + hall);
+    expect(page().querySelector('.switch a')?.getAttribute('href')).toBe('/login?hall=' + hall);
+    page().querySelector<HTMLButtonElement>('.choice')!.click();
+    harness.detectChanges();
+    fill('fullName', 'New Customer');
+    fill('email', customer.email);
+    fill('password', 'long enough for the test');
+    fill('confirmPassword', 'long enough for the test');
+    click('Register');
+    http.expectOne(api + '/auth/register').flush(customer);
+    harness.detectChanges();
+    expect(page().querySelector('a.btn')?.getAttribute('href')).toBe('/login?hall=' + hall);
+
+    await harness.navigateByUrl('/login?hall=' + hall);
+    await signIn(customer);
+    expect(TestBed.inject(Router).url).toBe('/halls/' + hall);
+    http.expectOne(api + '/halls/' + hall).flush({ id: hall, name: 'Olive Hall' });
+    http.expectOne(api + '/halls/' + hall + '/services').flush([]);
+    harness.detectChanges();
+    expect(page().querySelector('app-booking-form')).toBeTruthy();
+  });
+
+  it('keeps owners on their account page even when a hall is selected', async () => {
+    await harness.navigateByUrl('/login?hall=' + hall);
+    await signIn(owner);
+    expect(TestBed.inject(Router).url).toBe('/account');
+    http.expectOne(api + '/auth/me').flush(owner);
+  });
+
+  it('ignores a link in place of a hall id', async () => {
+    await harness.navigateByUrl('/login?hall=https%3A%2F%2Fexample.test');
+    expect(page().querySelector('.switch a')?.getAttribute('href')).toBe('/register');
+    await signIn(customer);
+    expect(TestBed.inject(Router).url).toBe('/account');
+    http.expectOne(api + '/auth/me').flush(customer);
+  });
 
   it('redirects a signed-out visitor and validates registration before sending it', async () => {
     await harness.navigateByUrl('/account');

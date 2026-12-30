@@ -17,7 +17,13 @@ export class AuthPage {
   private readonly session = inject(Session);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  readonly registering = inject(ActivatedRoute).snapshot.routeConfig?.path === 'register';
+  private readonly route = inject(ActivatedRoute).snapshot;
+  readonly registering = this.route.routeConfig?.path === 'register';
+  private readonly hall = this.route.queryParamMap.get('hall');
+  readonly booking =
+    this.hall && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(this.hall)
+      ? { hall: this.hall }
+      : null;
   readonly passwordFields = this.registering ? ['password', 'confirmPassword'] : ['password'];
   selected = signal(false);
   created = signal(false);
@@ -52,6 +58,14 @@ export class AuthPage {
     this.form.controls.role.setValue(role);
     this.secretVisible.set('');
     this.selected.set(true);
+  }
+
+  protected afterLogin() {
+    const destination =
+      this.booking && this.session.user()?.role === 'CUSTOMER'
+        ? ['/halls', this.booking.hall]
+        : ['/account'];
+    void this.router.navigate(destination, { replaceUrl: true });
   }
 
   protected submit() {
@@ -101,7 +115,7 @@ export class AuthPage {
             this.created.set(true);
           } else {
             this.form.controls.password.reset();
-            void this.router.navigateByUrl('/account', { replaceUrl: true });
+            this.afterLogin();
           }
         },
         error: (err) => {
