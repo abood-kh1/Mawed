@@ -35,6 +35,9 @@ strong {
 .details article:only-child {
   grid-column: 1/-1;
 }
+.detail section {
+  margin-top: 1.75rem;
+}
 .detail app-hall-image {
   height: clamp(14rem, 32vw, 26rem);
 }

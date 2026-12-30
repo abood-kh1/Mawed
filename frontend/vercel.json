@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "task-014/auth-experience": false,
-      "task-015/wesal-halls": false
+      "account-access": false,
+      "hall-browsing": false
     }
   },
   "rewrites": [

@@ -6,6 +6,7 @@ import { HallImage } from './hall-image';
 import { Session } from '../auth/session';
 import { BookingForm } from '../bookings/booking-form';
 import { Favorites } from './favorites';
+import { HallServiceItem, HallServicesApi } from '../hall-services/hall-services.service';
 
 @Component({
   imports: [RouterLink, HallImage, BookingForm],
@@ -61,6 +62,29 @@ import { Favorites } from './favorites';
               >{{ p.t('View on map') }} ↗</a
             >
           }
+          <section aria-labelledby="services-title">
+            <h2 id="services-title">{{ p.t('Optional services') }}</h2>
+            @if (services(); as list) {
+              <ul>
+                @for (s of list; track s.id) {
+                  <li>
+                    <strong>{{ s.name }}</strong> · {{ s.price }} {{ p.t('ILS') }}
+                    {{ p.t(s.pricingType === 'FIXED' ? 'fixed' : 'per guest') }}
+                    @if (s.description) {
+                      <p>{{ s.description }}</p>
+                    }
+                  </li>
+                }
+              </ul>
+              @if (!list.length) {
+                <p>{{ p.t('No additional services are offered.') }}</p>
+              }
+            } @else if (servicesError()) {
+              <p role="alert">{{ p.t('Could not load the services.') }}</p>
+            } @else {
+              <p role="status">{{ p.t('Loading…') }}</p>
+            }
+          </section>
         </article>
         @if (user()?.role === 'CUSTOMER') {
           <app-booking-form [hall]="h" />
@@ -85,6 +109,8 @@ export class HallDetails {
   favorites = inject(Favorites);
   hall = signal<Hall | null>(null);
   error = signal('');
+  services = signal<HallServiceItem[] | null>(null);
+  servicesError = signal(false);
   constructor() {
     const id = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
     inject(HallsService)
@@ -93,6 +119,12 @@ export class HallDetails {
         next: (h) => this.hall.set(h),
         error: (e) =>
           this.error.set(e.status === 404 ? 'Hall unavailable.' : 'Could not load the hall.'),
+      });
+    inject(HallServicesApi)
+      .active(id)
+      .subscribe({
+        next: (list) => this.services.set(list),
+        error: () => this.servicesError.set(true),
       });
   }
 }

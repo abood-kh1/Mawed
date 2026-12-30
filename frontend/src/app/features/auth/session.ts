@@ -99,7 +99,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const bookings = api.pathname + '/bookings';
   const bookingRequest = url.pathname === bookings || url.pathname.startsWith(bookings + '/');
   const halls = api.pathname + '/halls';
-  const hallRequest = url.pathname === halls + '/mine' ||
+  const services = api.pathname + '/services/';
+  const hallRequest = url.pathname === halls + '/mine' || url.pathname.startsWith(services) ||
+    (url.pathname.startsWith(halls + '/') && url.pathname.endsWith('/services/mine')) ||
     (request.method !== 'GET' && (url.pathname === halls || url.pathname.startsWith(halls + '/')));
   if (url.origin !== api.origin || !(personal || dashboardRequest || bookingRequest || hallRequest || url.pathname === api.pathname + '/auth/me' ||
     url.pathname === users || url.pathname.startsWith(users + '/'))) return next(request);

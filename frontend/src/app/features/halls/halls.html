@@ -114,6 +114,9 @@
         @if (mine) {
           <footer>
             <button class="action" [disabled]="busy()" (click)="open(h)">{{ p.t('Edit') }}</button>
+            <a class="btn action secondary" [routerLink]="['/my-halls', h.id, 'services']">{{
+              p.t('Services')
+            }}</a>
             <button class="action secondary" [disabled]="busy()" (click)="toggle(h)">
               {{ p.t(h.isActive ? 'Deactivate' : 'Reactivate') }}
             </button>

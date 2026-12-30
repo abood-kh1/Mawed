@@ -1,6 +1,6 @@
 # Approved business rules
 
-TASK-002 enforces the [database constraints](DATABASE_DESIGN.md). [TASK-003](tasks/TASK-003.md) covers access to profiles and account management. TASK-004 implements owner-managed halls and public active listings. [TASK-007](tasks/TASK-007.md) covers booking requests and decisions.
+TASK-002 enforces the [database constraints](DATABASE_DESIGN.md). [TASK-003](tasks/TASK-003.md) covers access to profiles and account management. TASK-004 implements owner-managed halls and public active listings. [TASK-005](tasks/TASK-005.md) adds owner-managed hall services. [TASK-007](tasks/TASK-007.md) covers booking requests and decisions.
 
 ## Users and authorization
 
