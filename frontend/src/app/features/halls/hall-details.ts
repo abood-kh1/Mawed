@@ -5,11 +5,12 @@ import { Hall, HallsService } from './halls.service';
 import { HallImage } from './hall-image';
 import { Session } from '../auth/session';
 import { BookingForm } from '../bookings/booking-form';
+import { HallAvailability } from '../availability/hall-availability';
 import { Favorites } from './favorites';
 import { HallServiceItem, HallServicesApi } from '../hall-services/hall-services.service';
 
 @Component({
-  imports: [RouterLink, HallImage, BookingForm],
+  imports: [RouterLink, HallImage, BookingForm, HallAvailability],
   styleUrl: './hall-details.css',
   template: `
     <nav>
@@ -85,6 +86,7 @@ import { HallServiceItem, HallServicesApi } from '../hall-services/hall-services
               <p role="status">{{ p.t('Loading…') }}</p>
             }
           </section>
+          <app-hall-availability [hallId]="h.id" />
         </article>
         @if (user()?.role === 'CUSTOMER') {
           <app-booking-form [hall]="h" />

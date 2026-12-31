@@ -50,6 +50,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/halls/halls.page').then((m) => m.HallsPage),
   },
   {
+    path: 'my-halls/:id/availability',
+    canActivate: [ownerOnly],
+    loadComponent: () =>
+      import('./features/availability/availability.page').then((m) => m.AvailabilityPage),
+  },
+  {
     path: 'my-halls/:id/services',
     canActivate: [ownerOnly],
     loadComponent: () =>

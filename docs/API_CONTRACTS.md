@@ -40,7 +40,7 @@ For a photo, POST or PATCH accepts `multipart/form-data` with the usual fields a
 
 #### Ownership for Hall Services and Availability
 
-Use the same AuthGuard and RolesGuard. Derive the caller ID from CurrentUser. Require OWNER for management and compare hall.ownerId with user.id after acquiring lockHall on the transaction manager. Look up a service's parent hall on the server. For availability changes check the current hall and booking state under that same lock. Return 401 for missing or expired credentials, 403 for other roles or owners and 404 for missing halls. ADMIN has public read access only. Inactive halls stay manageable by their owner. Public child reads must check parent visibility. Hall Services below follows this contract. Availability is still planned.
+Use the same AuthGuard and RolesGuard. Derive the caller ID from CurrentUser. Require OWNER for management and compare hall.ownerId with user.id after acquiring lockHall on the transaction manager. Look up a service's parent hall on the server. For availability changes check the current hall and booking state under that same lock. Return 401 for missing or expired credentials, 403 for other roles or owners and 404 for missing halls. ADMIN has public read access only. Inactive halls stay manageable by their owner. Public child reads must check parent visibility. Hall Services and Availability below follow this contract.
 
 ### Hall Services
 
@@ -102,13 +102,20 @@ GET /api/integrations/geocode?q=Hebron requires an OWNER bearer token (401 witho
 
 Resend has no client-facing endpoint. Confirmation and rejection can trigger localized email after commit. Existing booking responses are unchanged. See [setup and checks](tasks/TASK-010.md).
 
-## Planned JSON routes
-
 ### Availability
 
-- `GET /api/halls/:id/availability`
-- `POST /api/halls/:id/availability/block`
-- `POST /api/halls/:id/availability/unblock`
+| Request | Access and result |
+|---|---|
+| `GET /api/halls/:id/availability?month=YYYY-MM` | Public, active halls only (404 otherwise). One entry per day of the month |
+| `GET /api/halls/:id/availability/mine?month=YYYY-MM` | Owning OWNER, also for inactive halls. Adds `hall`, each closed day's `reason` and `pendingRequests: true` where requests wait |
+| `POST /api/halls/:id/availability/block` | Owning OWNER, 200 with `{blocked, alreadyBlocked}` |
+| `POST /api/halls/:id/availability/unblock` | Owning OWNER, 200 with `{unblocked, notBlocked}` |
+
+The month defaults to the current month in Asia/Gaza. Responses carry `month`, `today` and `days` of `{date, status}` where status is `AVAILABLE`, `BLOCKED`, `BOOKED` (a confirmed booking) or `PAST`. A confirmed booking wins over a closed day, and past days always show `PAST` or `BOOKED`.
+
+Both POST routes take `{dates}`: 1–62 distinct real `YYYY-MM-DD` days from today on. Block also accepts an optional `reason` (300 characters). Each call runs in one transaction under the hall lock. If any day has a confirmed booking, block returns 409 with `message` and `dates` and closes nothing. Closing a day that has only pending requests is allowed: they stay pending, but confirmation of a closed day returns 409. Repeating a block or unblock is harmless and is reported in the second list. Invalid, past or extra fields return 400.
+
+## Planned JSON routes
 
 Keep static routes before parameterized ID routes.
 

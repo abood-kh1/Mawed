@@ -114,6 +114,10 @@ describe('Hall services pages', () => {
     expect(req.request.headers.has('Authorization')).toBe(false);
     req.flush([item]);
     page.detectChanges();
+    const calendar = http.expectOne((r) => r.url === base + '/halls/hall/availability');
+    expect(calendar.request.headers.has('Authorization')).toBe(false);
+    calendar.flush({ month: '2030-03', today: '2030-03-01', days: [] });
+    page.detectChanges();
     expect(page.nativeElement.textContent).toContain('Hospitality');
     expect(page.nativeElement.textContent).toContain('5.00 ILS per guest');
   });

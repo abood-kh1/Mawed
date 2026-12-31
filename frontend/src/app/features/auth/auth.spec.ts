@@ -28,6 +28,8 @@ describe('Account pages', () => {
   });
 
   afterEach(() => {
+    // Hall pages also load their public availability calendar.
+    http.match(req => req.url.endsWith('/availability')).forEach(req => req.flush({ month: '2030-03', today: '2030-03-01', days: [] }));
     http.match(api + '/auth/google/config').filter(req=>!req.cancelled).forEach(req=>req.flush({clientId:null}));
     http.verify();
   });

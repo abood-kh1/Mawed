@@ -116,6 +116,9 @@
             <a class="btn action secondary" [routerLink]="['/my-halls', h.id, 'services']">{{
               p.t('Services')
             }}</a>
+            <a class="btn action secondary" [routerLink]="['/my-halls', h.id, 'availability']">{{
+              p.t('Availability')
+            }}</a>
             <button class="action secondary" [disabled]="busy()" (click)="toggle(h)">
               {{ p.t(h.isActive ? 'Deactivate' : 'Reactivate') }}
             </button>
