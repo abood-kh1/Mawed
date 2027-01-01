@@ -31,10 +31,9 @@
     <div class="cards">
       @for (status of statuses; track status) {
         <article class="body">
-          <small>{{ p.t(status) }}</small
-          ><strong>{{ data.counts[status] }}</strong>
+          <small>{{ p.t(status) }}</small><strong>{{ data.counts[status] }}</strong>
           <meter
-            [attr.aria-label]="status"
+            [attr.aria-label]="p.t(status)"
             [max]="data.totalBookings || 1"
             [value]="data.counts[status]"
           ></meter>
@@ -46,18 +45,25 @@
     @if (account.role !== 'CUSTOMER') {
       <h2>{{ p.t('Booking report') }}</h2>
       <form [formGroup]="filters" (ngSubmit)="report()">
-        <label>{{ p.t('From') }}<input type="date" formControlName="from" [readOnly]="busy()" /></label>
+        <label
+          >{{ p.t('From') }}<input type="date" formControlName="from" [readOnly]="busy()"
+        /></label>
         <label>{{ p.t('To') }}<input type="date" formControlName="to" [readOnly]="busy()" /></label>
         <label
-          >{{ p.t('Status') }}<select formControlName="status">
+          >{{ p.t('Status')
+          }}<select formControlName="status">
             <option value="">{{ p.t('All') }}</option>
             @for (status of statuses; track status) {
               <option [value]="status" [disabled]="busy()">{{ p.t(status) }}</option>
             }
           </select></label
         >
-        <button [disabled]="busy()">{{ p.t('Run report') }}</button
-        ><button class="secondary" type="button" [disabled]="busy()" (click)="report(true)">
+        <button class="action" [disabled]="busy()">{{ p.t('Run report') }}</button><button
+          class="action secondary"
+          type="button"
+          [disabled]="busy()"
+          (click)="report(true)"
+        >
           {{ p.t('Export CSV') }}
         </button>
       </form>
@@ -69,8 +75,8 @@
     <p>{{ p.t('Loading…') }}</p>
   }
 } @else {
-  <a routerLink="/login">Sign in</a>
+  <a routerLink="/login">{{ p.t('Sign in') }}</a>
 }
 @if (error()) {
-  <p role="alert">{{ error() }}</p>
+  <p role="alert">{{ p.t(error()) }}</p>
 }

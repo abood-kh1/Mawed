@@ -73,4 +73,4 @@ Future dates are available by default unless:
 - The date is blocked.
 - A confirmed booking exists.
 
-Bulk blocking and unblocking of dates will be implemented in a later task.
+[TASK-006](tasks/TASK-006.md) lets owners close or reopen up to 62 days in one confirmed action. Past days cannot be changed. A day with a confirmed booking cannot be closed. Closing a day keeps its pending requests, which can then only be rejected or cancelled.

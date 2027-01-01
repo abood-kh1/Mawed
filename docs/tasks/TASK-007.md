@@ -16,11 +16,9 @@ Branch task-007/bookings started from main at d18a573 after PR #2 merged. See th
 - The server uses integer hundredths of an ILS with BigInt. A hall at 100.25, lights at 0.10 and three meals at 2.03 cost 106.44. A quote is informational. Submission reads current prices and saves the hall price, service names, pricing types, quantities, unit prices, subtotals and totals. Later decisions keep those prices.
 - No new packages, schema changes or migrations.
 
-## Team dependencies
+## Services and availability
 
-TASK-005 and TASK-006 APIs were absent on main. The quote reads active HallService rows and returns the available options. Checks use BlockedDate and confirmed Booking rows. No additional management endpoints were added.
-
-After those branches merge, connect the service picker to GET /api/halls/:id/services and show unavailable days using GET /api/halls/:id/availability with the team's final response formats. Keep server checks on submission and confirmation. Verify blocking versus confirmation under the same hall lock. Until then users check availability by selecting a day and requesting a quote.
+The hall page loads public services from `GET /api/halls/:id/services` and the calendar from `GET /api/halls/:id/availability`. Customers choose extras from the current quote. A selected day fills the date field. The server checks blocked dates and confirmed bookings under the same hall lock as owner calendar changes. See the [combined test run](../DEMO.md).
 
 ## Verification
 

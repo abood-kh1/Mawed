@@ -20,7 +20,7 @@ interface Summary {
 }
 @Component({
   selector: 'app-booking-table',
-  styles: ':host{display:block;overflow:auto} td{min-width:7rem} p{padding:1rem}',
+  styleUrl: './booking-table.css',
   template: ` @if (rows().length) {
       <table>
         <thead>
@@ -30,20 +30,28 @@ interface Summary {
             <th>{{ p.t('Customer') }}</th>
             <th>{{ p.t('Guests') }}</th>
             <th>{{ p.t('Status') }}</th>
-            <th>ILS</th>
+            <th>{{ p.t('Total') }}</th>
           </tr>
         </thead>
         <tbody>
           @for (row of rows(); track row.id) {
             <tr>
-              <td>{{ row.bookingDate }}</td>
-              <td>{{ row.hall.name }}</td>
-              <td>{{ row.customer.fullName }}</td>
-              <td>{{ row.guestCount }}</td>
-              <td>
+              <td [attr.data-label]="p.t('Date')">
+                <bdi>{{ row.bookingDate }}</bdi>
+              </td>
+              <td [attr.data-label]="p.t('Hall')">
+                <bdi>{{ row.hall.name }}</bdi>
+              </td>
+              <td [attr.data-label]="p.t('Customer')">
+                <bdi>{{ row.customer.fullName }}</bdi>
+              </td>
+              <td [attr.data-label]="p.t('Guests')">{{ row.guestCount }}</td>
+              <td [attr.data-label]="p.t('Status')">
                 <span class="badge" [attr.data-status]="row.status">{{ p.t(row.status) }}</span>
               </td>
-              <td>{{ row.totalPrice }}</td>
+              <td [attr.data-label]="p.t('Total')">
+                <bdi>{{ row.totalPrice }} {{ p.t('ILS') }}</bdi>
+              </td>
             </tr>
           }
         </tbody>

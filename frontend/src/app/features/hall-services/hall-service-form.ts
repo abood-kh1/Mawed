@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { HallServiceInput, HallServiceItem, PricingType } from './hall-services.service';
@@ -7,37 +8,43 @@ import { HallServiceInput, HallServiceItem, PricingType } from './hall-services.
   imports: [ReactiveFormsModule],
   styleUrl: '../halls/halls.css',
   template: `<form [formGroup]="form" (ngSubmit)="submit()">
-    <h2 class="wide">{{ service() ? 'Edit service' : 'Add service' }}</h2>
+    <h2 class="wide">{{ p.t(service() ? 'Edit service' : 'Add service') }}</h2>
     <label class="wide"
-      >Service name<input
+      >{{ p.t('Service name')
+      }}<input
         formControlName="name"
         maxlength="160"
-        placeholder="Photography, hospitality, decoration…"
+        [placeholder]="p.t('Photography, hospitality, decoration…')"
         required
     /></label>
     <label
-      >Pricing<select formControlName="pricingType">
-        <option value="FIXED">Fixed price</option>
-        <option value="PER_GUEST">Price per guest</option>
+      >{{ p.t('Pricing')
+      }}<select formControlName="pricingType">
+        <option value="FIXED">{{ p.t('Fixed price') }}</option>
+        <option value="PER_GUEST">{{ p.t('Price per guest') }}</option>
       </select></label
     >
     <label
-      >{{ form.controls.pricingType.value === 'FIXED' ? 'Price (ILS)' : 'Price per guest (ILS)' }}
+      >{{
+        p.t(form.controls.pricingType.value === 'FIXED' ? 'Price (ILS)' : 'Price per guest (ILS)')
+      }}
       <input inputmode="decimal" formControlName="price" required
     /></label>
     <label class="wide"
-      >Description (optional)<textarea formControlName="description" maxlength="1000"></textarea>
+      >{{ p.t('Description (optional)')
+      }}<textarea formControlName="description" maxlength="1000"></textarea>
     </label>
     @if (error()) {
-      <p class="wide" role="alert">{{ error() }}</p>
+      <p class="wide" role="alert">{{ p.t(error()) }}</p>
     }
-    <button [disabled]="busy()">Save service</button>
-    <button type="button" class="secondary" [disabled]="busy()" (click)="cancel.emit()">
-      Cancel
+    <button class="action" [disabled]="busy()">{{ p.t('Save service') }}</button>
+    <button type="button" class="action secondary" [disabled]="busy()" (click)="cancel.emit()">
+      {{ p.t('Cancel') }}
     </button>
   </form>`,
 })
 export class HallServiceForm implements OnInit {
+  p = inject(Preferences);
   service = input<HallServiceItem | null>(null);
   busy = input(false);
   save = output<HallServiceInput>();

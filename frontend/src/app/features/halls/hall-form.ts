@@ -47,7 +47,7 @@ import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
       <div class="row">
         <button
           type="button"
-          class="secondary"
+          class="action secondary"
           aria-describedby="photo-help"
           [disabled]="busy()"
           (click)="picker.click()"
@@ -55,14 +55,24 @@ import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
           {{ p.t(preview() ? 'Change photo' : 'Choose photo') }}
         </button>
         @if (preview()) {
-          <button type="button" class="secondary" [disabled]="busy()" (click)="removePhoto()">
+          <button
+            type="button"
+            class="action secondary"
+            [disabled]="busy()"
+            (click)="removePhoto()"
+          >
             {{ p.t('Remove photo') }}
           </button>
         }
       </div>
     </div>
     <div class="wide location">
-      <button type="button" class="secondary" (click)="search()" [disabled]="busy() || searching()">
+      <button
+        type="button"
+        class="action secondary"
+        (click)="search()"
+        [disabled]="busy() || searching()"
+      >
         {{ p.t(searching() ? 'Searching…' : 'Find coordinates') }}
       </button>
       <small
@@ -112,6 +122,7 @@ import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
                   {{ p.t('View on map') }} ↗
                 </a>
                 <button
+                  class="action"
                   type="button"
                   [disabled]="busy()"
                   (click)="choose(place)"
@@ -146,8 +157,8 @@ import { Hall, HallInput, HallsService, LocationResult } from './halls.service';
       <p class="wide" role="alert">{{ p.t(error()) }}</p>
     }
     <div class="wide form-actions">
-      <button [disabled]="busy()">{{ p.t('Save hall') }}</button>
-      <button type="button" class="secondary" [disabled]="busy()" (click)="cancel.emit()">
+      <button class="action" [disabled]="busy()">{{ p.t('Save hall') }}</button>
+      <button type="button" class="action secondary" [disabled]="busy()" (click)="cancel.emit()">
         {{ p.t('Cancel') }}
       </button>
     </div>
