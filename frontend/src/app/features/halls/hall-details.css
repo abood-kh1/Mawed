@@ -109,3 +109,7 @@ app-booking-form {
     gap: 0.5rem;
   }
 }
+
+.layout > article {
+  min-width: 0;
+}

@@ -13,7 +13,11 @@ describe('Booking form', () => {
     const fixture = TestBed.createComponent(BookingForm);
     fixture.componentRef.setInput('hall', { id: 'hall', capacity: 50 });
     fixture.detectChanges();
-    return { form: fixture.componentInstance, http: TestBed.inject(HttpTestingController) };
+    return {
+      fixture,
+      form: fixture.componentInstance,
+      http: TestBed.inject(HttpTestingController),
+    };
   }
 
   it('checks dates and capacity before requesting a quote', () => {
@@ -24,6 +28,20 @@ describe('Booking form', () => {
     form.form.setValue({ bookingDate: '2099-01-01', guestCount: 51 });
     form.check();
     expect(form.error()).toContain('50');
+    http.verify();
+  });
+
+  it('uses the selected day and prevents quoting a known closed day', () => {
+    const { form, fixture, http } = setup();
+    fixture.componentRef.setInput('calendar', {
+      month: '2099-01',
+      today: '2099-01-01',
+      days: [{ date: '2099-01-04', status: 'BLOCKED' }],
+    });
+    form.chooseDay('2099-01-04');
+    expect(form.date()).toBe('2099-01-04');
+    form.check();
+    expect(form.error()).toContain('unavailable');
     http.verify();
   });
 

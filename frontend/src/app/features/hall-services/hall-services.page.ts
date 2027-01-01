@@ -1,3 +1,4 @@
+import { Preferences } from '../preferences/preferences';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -8,33 +9,36 @@ import {
   HallServiceItem,
   HallServicesApi,
   OwnedServices,
-  priceLabel,
 } from './hall-services.service';
 
 @Component({
   imports: [RouterLink, HallServiceForm],
   styleUrl: '../halls/halls.css',
   template: `<nav>
-      <a routerLink="/my-halls">← My halls</a>
-      <a [routerLink]="user() ? '/account' : '/login'">{{ user() ? 'My account' : 'Sign in' }}</a>
+      <a routerLink="/my-halls">{{ p.t('← My halls') }}</a>
+      <a [routerLink]="user() ? '/account' : '/login'">{{
+        p.t(user() ? 'My account' : 'Sign in')
+      }}</a>
     </nav>
     <header>
-      <h1>{{ data()?.hall?.name ?? 'Hall' }} services</h1>
+      <h1>{{ p.t('Services') }} · {{ data()?.hall?.name }}</h1>
       @if (data() && user() && !showForm()) {
-        <button [disabled]="busy()" (click)="open(null)">Add service</button>
+        <button class="action" [disabled]="busy()" (click)="open(null)">
+          {{ p.t('Add service') }}
+        </button>
       }
     </header>
     @if (data()?.hall?.isActive === false) {
-      <p>This hall is inactive, so visitors cannot see its services.</p>
+      <p>{{ p.t('This hall is inactive, so visitors cannot see its services.') }}</p>
     }
     @if (error()) {
-      <p role="alert">{{ error() }}</p>
+      <p role="alert">{{ p.t(error()) }}</p>
     }
     @if (notice()) {
-      <p role="status">{{ notice() }}</p>
+      <p role="status">{{ p.t(notice()) }}</p>
     }
     @if (busy()) {
-      <p role="status">Please wait…</p>
+      <p role="status">{{ p.t('Please wait…') }}</p>
     }
     @if (user() && showForm()) {
       <app-hall-service-form
@@ -48,29 +52,37 @@ import {
         @for (s of result.items; track s.id) {
           <article>
             <div class="body">
-              <small>{{ s.isActive ? 'Active' : 'Inactive' }}</small>
+              <small>{{ p.t(s.isActive ? 'Active' : 'Inactive') }}</small>
               <h2>{{ s.name }}</h2>
-              <strong>{{ priceLabel(s) }}</strong>
+              <strong
+                >{{ s.price }} {{ p.t('ILS') }}
+                {{ p.t(s.pricingType === 'FIXED' ? 'fixed' : 'per guest') }}</strong
+              >
               @if (s.description) {
                 <p>{{ s.description }}</p>
               }
               <footer>
-                <button [disabled]="busy()" [attr.aria-label]="'Edit ' + s.name" (click)="open(s)">
-                  Edit
+                <button
+                  class="action"
+                  [disabled]="busy()"
+                  [attr.aria-label]="p.t('Edit') + ' ' + s.name"
+                  (click)="open(s)"
+                >
+                  {{ p.t('Edit') }}
                 </button>
                 <button
-                  class="secondary"
+                  class="action secondary"
                   [disabled]="busy()"
-                  [attr.aria-label]="(s.isActive ? 'Deactivate ' : 'Reactivate ') + s.name"
+                  [attr.aria-label]="p.t(s.isActive ? 'Deactivate' : 'Reactivate') + ' ' + s.name"
                   (click)="toggle(s)"
                 >
-                  {{ s.isActive ? 'Deactivate' : 'Reactivate' }}
+                  {{ p.t(s.isActive ? 'Deactivate' : 'Reactivate') }}
                 </button>
               </footer>
             </div>
           </article>
         } @empty {
-          <p>This hall has no services yet.</p>
+          <p>{{ p.t('This hall has no services yet.') }}</p>
         }
       </div>
     }`,
@@ -79,7 +91,7 @@ export class HallServicesPage implements OnInit {
   private readonly hallId = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
   private readonly api = inject(HallServicesApi);
   readonly user = inject(Session).user;
-  readonly priceLabel = priceLabel;
+  p = inject(Preferences);
   data = signal<OwnedServices | null>(null);
   busy = signal(false);
   error = signal('');
@@ -116,7 +128,11 @@ export class HallServicesPage implements OnInit {
   toggle(service: HallServiceItem) {
     if (
       service.isActive &&
-      !confirm('Deactivate ' + service.name + '? Customers will no longer see it.')
+      !confirm(
+        this.p
+          .t('Deactivate {name}? Customers will no longer see it.')
+          .replace('{name}', service.name),
+      )
     )
       return;
     this.change(

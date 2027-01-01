@@ -8,13 +8,21 @@ import { Session } from '../auth/session';
 @Component({
   imports: [RouterLink, DatePipe],
   styleUrl: '../auth/auth.css',
+  styles: ['article + article { margin-top: 1rem; } .body h2 { margin-top: 0; }'],
   template: ` <section>
     <a routerLink="/account">{{ p.t('My account') }}</a>
-    <h1>{{ p.t('Notifications') }}</h1>
+
+    <header>
+      <h1>{{ p.t('Notifications') }}</h1>
+      @if (user()) {
+        <button class="action secondary" [disabled]="busy()" (click)="load()">
+          {{ p.t('Refresh') }}
+        </button>
+      }
+    </header>
     @if (!user()) {
-      <a routerLink="/login">Sign in</a>
+      <a routerLink="/login">{{ p.t('Sign in') }}</a>
     } @else {
-      <button [disabled]="busy()" (click)="load()">{{ p.t('Refresh') }}</button>
       @if (busy()) {
         <p role="status">{{ p.t('Loading…') }}</p>
       }
@@ -28,17 +36,19 @@ import { Session } from '../auth/session';
         <header>
           <p>{{ p.t('Unread') }} · {{ inbox.unreadCount }}</p>
           @if (inbox.unreadCount) {
-            <button [disabled]="busy()" (click)="load(true)">{{ p.t('Mark all as read') }}</button>
+            <button class="action" [disabled]="busy()" (click)="load(true)">
+              {{ p.t('Mark all as read') }}
+            </button>
           }
         </header>
         @for (item of inbox.items; track item._id) {
-          <article>
+          <article class="body">
             <h2>{{ p.t(item.title) }}</h2>
-            <p>{{ item.message }}</p>
+            <p>{{ p.t(item.message) }}</p>
             <footer>
-              <small>{{ item.createdAt | date: 'yyyy-MM-dd HH:mm' }}</small>
+              <small dir="ltr">{{ item.createdAt | date: 'yyyy-MM-dd HH:mm' }}</small>
               @if (!item.isRead) {
-                <button [disabled]="busy()" (click)="load(true, item._id)">
+                <button class="action" [disabled]="busy()" (click)="load(true, item._id)">
                   {{ p.t('Mark as read') }}
                 </button>
               }

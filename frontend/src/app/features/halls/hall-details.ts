@@ -1,5 +1,5 @@
 import { Preferences } from '../preferences/preferences';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Hall, HallsService } from './halls.service';
 import { HallImage } from './hall-image';
@@ -86,10 +86,17 @@ import { HallServiceItem, HallServicesApi } from '../hall-services/hall-services
               <p role="status">{{ p.t('Loading…') }}</p>
             }
           </section>
-          <app-hall-availability [hallId]="h.id" />
+          <app-hall-availability
+            #calendar
+            [hallId]="h.id"
+            [customer]="user()?.role === 'CUSTOMER'"
+            [locked]="booking()?.busy() ?? false"
+            [date]="booking()?.date() ?? ''"
+            (pick)="booking()?.chooseDay($event)"
+          />
         </article>
         @if (user()?.role === 'CUSTOMER') {
-          <app-booking-form [hall]="h" />
+          <app-booking-form [hall]="h" [calendar]="calendar.view()" />
         } @else if (!user()) {
           <aside class="surface">
             <h2>{{ p.t('Request a full day') }}</h2>
@@ -111,6 +118,7 @@ export class HallDetails {
   p = inject(Preferences);
   user = inject(Session).user;
   favorites = inject(Favorites);
+  booking = viewChild(BookingForm);
   hall = signal<Hall | null>(null);
   error = signal('');
   services = signal<HallServiceItem[] | null>(null);

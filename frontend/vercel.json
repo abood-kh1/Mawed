@@ -8,7 +8,8 @@
       "hall-photos": false,
       "hall-location": false,
       "booking-login": false,
-      "favorites": false
+      "favorites": false,
+      "hall-calendar-and-localization": false
     }
   },
   "rewrites": [

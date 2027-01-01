@@ -130,7 +130,14 @@ export class HallsPage implements OnInit {
     this.change(this.halls.save(input, hall?.id), hall ? 'Hall updated.' : 'Hall added.');
   }
   toggle(hall: Hall) {
-    if (hall.isActive && !confirm('Deactivate ' + hall.name + '? It will be hidden from visitors.'))
+    if (
+      hall.isActive &&
+      !confirm(
+        this.p
+          .t('Deactivate {name}? It will be hidden from visitors.')
+          .replace('{name}', hall.name),
+      )
+    )
       return;
     this.change(this.halls.toggle(hall), hall.isActive ? 'Hall deactivated.' : 'Hall reactivated.');
   }

@@ -18,10 +18,6 @@ export interface OwnedServices {
   items: HallServiceItem[];
 }
 
-export function priceLabel(service: HallServiceInput) {
-  return service.price + ' ILS ' + (service.pricingType === 'FIXED' ? 'fixed' : 'per guest');
-}
-
 @Injectable({ providedIn: 'root' })
 export class HallServicesApi {
   private readonly base = environment.apiBaseUrl;

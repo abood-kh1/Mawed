@@ -1,9 +1,8 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { Preferences } from '../preferences/preferences';
 import { AvailabilityCalendar } from './availability-calendar';
 import { AvailabilityApi, MonthView, shiftMonth, monthTitle } from './availability.service';
 
-// Read-only calendar inside the public hall page.
 @Component({
   selector: 'app-hall-availability',
   imports: [AvailabilityCalendar],
@@ -25,10 +24,21 @@ import { AvailabilityApi, MonthView, shiftMonth, monthTitle } from './availabili
             {{ p.t('Next') }}
           </button>
         </div>
-        <app-availability-calendar [view]="v" />
-      } @else if (failed()) {
+        @if (customer()) {
+          <p>{{ p.t('Select an available day to fill in the booking date.') }}</p>
+        }
+        <app-availability-calendar
+          [view]="v"
+          [owner]="false"
+          [selectable]="customer() && !busy() && !locked()"
+          [selected]="date() ? [date()] : []"
+          (toggle)="pick.emit($event)"
+        />
+      }
+      @if (failed()) {
         <p role="alert">{{ p.t('Could not load availability.') }}</p>
-      } @else {
+        <button class="action secondary" (click)="load(retryMonth)">{{ p.t('Try again') }}</button>
+      } @else if (busy()) {
         <p role="status">{{ p.t('Loading…') }}</p>
       }
     </section>
@@ -38,6 +48,11 @@ export class HallAvailability implements OnInit {
   p = inject(Preferences);
   private readonly api = inject(AvailabilityApi);
   hallId = input.required<string>();
+  customer = input(false);
+  locked = input(false);
+  date = input('');
+  pick = output<string>();
+  retryMonth?: string;
   view = signal<MonthView | null>(null);
   busy = signal(false);
   failed = signal(false);
@@ -52,6 +67,8 @@ export class HallAvailability implements OnInit {
   }
   load(month?: string) {
     this.busy.set(true);
+    this.retryMonth = month;
+    this.failed.set(false);
     this.api.month(this.hallId(), month).subscribe({
       next: (v) => {
         this.view.set(v);

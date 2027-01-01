@@ -4,7 +4,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Preferences } from '../preferences/preferences';
 import { AvailabilityCalendar } from './availability-calendar';
-import { AvailabilityApi, OwnerMonth, shiftMonth, monthTitle } from './availability.service';
+import {
+  AvailabilityApi,
+  dateRange,
+  OwnerMonth,
+  shiftMonth,
+  monthTitle,
+} from './availability.service';
 
 @Component({
   imports: [RouterLink, FormsModule, AvailabilityCalendar],
@@ -27,8 +33,46 @@ import { AvailabilityApi, OwnerMonth, shiftMonth, monthTitle } from './availabil
       <p role="status">{{ notice() }}</p>
     }
     @if (data(); as view) {
+      <div class="row mode">
+        <button
+          class="action"
+          [class.secondary]="!rangeMode()"
+          [disabled]="busy()"
+          [attr.aria-expanded]="rangeMode()"
+          (click)="changeMode()"
+        >
+          {{ p.t(rangeMode() ? 'Select individual days' : 'Select a date range') }}
+        </button>
+      </div>
+      @if (rangeMode()) {
+        <div class="dates">
+          <label
+            >{{ p.t('From')
+            }}<input type="date" [min]="view.today" [(ngModel)]="from" [disabled]="busy()"
+          /></label>
+          <label
+            >{{ p.t('To')
+            }}<input type="date" [min]="from() || view.today" [(ngModel)]="to" [disabled]="busy()"
+          /></label>
+        </div>
+        @if (from() && to() && !range().length) {
+          <p role="alert">
+            {{ p.t('Choose up to 62 consecutive days, starting today or later.') }}
+          </p>
+        } @else {
+          <p>
+            {{
+              p.t('Both dates are included. A confirmed booking prevents closing the entire range.')
+            }}
+          </p>
+        }
+      }
       <div class="month">
-        <button class="action secondary" [disabled]="busy()" (click)="load(shift(-1))">
+        <button
+          class="action secondary"
+          [disabled]="busy() || view.month <= view.today.slice(0, 7)"
+          (click)="load(shift(-1))"
+        >
           {{ p.t('Previous') }}
         </button>
         <h2>{{ title(view.month) }}</h2>
@@ -38,12 +82,12 @@ import { AvailabilityApi, OwnerMonth, shiftMonth, monthTitle } from './availabil
       </div>
       <app-availability-calendar
         [view]="view"
-        [selectable]="!busy()"
-        [selected]="selected()"
+        [selectable]="!busy() && !rangeMode()"
+        [selected]="selection()"
         (toggle)="toggle($event)"
       />
       <section class="tools" [attr.aria-label]="p.t('Selected days')">
-        <strong>{{ p.t('Selected days') }}: {{ selected().length }}</strong>
+        <strong>{{ p.t('Selected days') }}: {{ selection().length }}</strong>
         <label
           >{{ p.t('Reason (optional)') }}
           <input [(ngModel)]="reason" maxlength="300" [disabled]="busy()" />
@@ -61,8 +105,8 @@ import { AvailabilityApi, OwnerMonth, shiftMonth, monthTitle } from './availabil
           </button>
           <button
             class="action secondary"
-            [disabled]="busy() || !selected().length"
-            (click)="selected.set([])"
+            [disabled]="busy() || (!selection().length && !from() && !to())"
+            (click)="clear()"
           >
             {{ p.t('Clear selection') }}
           </button>
@@ -84,9 +128,30 @@ export class AvailabilityPage implements OnInit {
   notice = signal('');
   reason = '';
 
+  rangeMode = signal(false);
+  from = signal('');
+  to = signal('');
+  range = computed(() => dateRange(this.from(), this.to(), this.data()?.today ?? ''));
+  selection = computed(() => (this.rangeMode() ? this.range() : this.selected()));
+  clear() {
+    this.selected.set([]);
+    this.reason = '';
+    this.from.set('');
+    this.to.set('');
+    this.error.set('');
+    this.notice.set('');
+  }
+  changeMode() {
+    this.clear();
+    this.rangeMode.update((value) => !value);
+  }
   private status = (date: string) => this.data()?.days.find((d) => d.date === date)?.status;
-  toClose = computed(() => this.selected().filter((d) => this.status(d) === 'AVAILABLE'));
-  toReopen = computed(() => this.selected().filter((d) => this.status(d) === 'BLOCKED'));
+  toClose = computed(() =>
+    this.rangeMode() ? this.range() : this.selected().filter((d) => this.status(d) === 'AVAILABLE'),
+  );
+  toReopen = computed(() =>
+    this.rangeMode() ? this.range() : this.selected().filter((d) => this.status(d) === 'BLOCKED'),
+  );
 
   ngOnInit() {
     this.load();
@@ -115,14 +180,24 @@ export class AvailabilityPage implements OnInit {
       list.includes(date) ? list.filter((d) => d !== date) : [...list, date].sort(),
     );
   }
+  confirmDays(action: string, dates: string[], warning = '') {
+    if (this.busy() || !dates.length) return false;
+    const period = this.rangeMode() ? ' (' + this.from() + ' – ' + this.to() + ')' : '';
+    return confirm(
+      this.p.t(action) + ' ' + dates.length + ' ' + this.p.t('day(s)?') + period + warning,
+    );
+  }
   close() {
     const dates = this.toClose();
     const withRequests = dates.filter(
       (d) => this.data()?.days.find((x) => x.date === d)?.pendingRequests,
     ).length;
-    const extra = withRequests ? ' ' + this.p.t('Some of them have pending requests.') : '';
-    if (!confirm(this.p.t('Close') + ' ' + dates.length + ' ' + this.p.t('day(s)?') + extra))
-      return;
+    const extra = this.rangeMode()
+      ? ' ' + this.p.t('Pending requests will remain pending.')
+      : withRequests
+        ? ' ' + this.p.t('Some of them have pending requests.')
+        : '';
+    if (!this.confirmDays('Close', dates, extra)) return;
     this.run(
       this.api.block(this.hallId, dates, this.reason.trim() || null),
       (r) => this.p.t('Closed days') + ': ' + r.blocked.length,
@@ -130,7 +205,7 @@ export class AvailabilityPage implements OnInit {
   }
   reopen() {
     const dates = this.toReopen();
-    if (!confirm(this.p.t('Reopen') + ' ' + dates.length + ' ' + this.p.t('day(s)?'))) return;
+    if (!this.confirmDays('Reopen', dates)) return;
     this.run(
       this.api.unblock(this.hallId, dates),
       (r) => this.p.t('Reopened days') + ': ' + r.unblocked.length,
@@ -142,10 +217,10 @@ export class AvailabilityPage implements OnInit {
     this.notice.set('');
     request.subscribe({
       next: (r) => {
+        const month = this.from().slice(0, 7) || this.data()?.month;
+        this.clear();
         this.notice.set(message(r));
-        this.selected.set([]);
-        this.reason = '';
-        this.load(this.data()?.month);
+        this.load(month);
       },
       error: (e) => this.fail(e),
     });

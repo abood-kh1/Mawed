@@ -7,13 +7,15 @@ import { Session } from '../auth/session';
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
   styleUrl: '../auth/auth.css',
-  template: ` <section>
+  template: ` <section class="profile">
     <a routerLink="/account">{{ p.t('My account') }}</a>
-    <h1>{{ p.t('Settings') }}</h1>
+    <header>
+      <h1>{{ p.t('Settings') }}</h1>
+    </header>
     @if (!user()) {
-      <a routerLink="/login">Sign in</a>
+      <a routerLink="/login">{{ p.t('Sign in') }}</a>
     } @else if (p.settings()) {
-      <form [formGroup]="form" (ngSubmit)="save()">
+      <form class="details" [formGroup]="form" (ngSubmit)="save()">
         <label
           >{{ p.t('Theme')
           }}<select formControlName="theme">
@@ -33,7 +35,7 @@ import { Session } from '../auth/session';
             p.t('Email notifications')
           }}</label
         >
-        <button type="submit" [disabled]="busy()">{{ p.t('Save') }}</button>
+        <button class="action" type="submit" [disabled]="busy()">{{ p.t('Save') }}</button>
       </form>
     } @else if (!p.failed()) {
       <p role="status">{{ p.t('Loading…') }}</p>

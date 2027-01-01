@@ -9,9 +9,12 @@
     }}
   </h1>
   <form class="filters" [formGroup]="filters" (ngSubmit)="load()">
-    <label>{{ p.t('Hall or customer') }}<input type="search" formControlName="search" maxlength="160" /></label>
     <label
-      >{{ p.t('Status') }}<select formControlName="status">
+      >{{ p.t('Hall or customer') }}<input type="search" formControlName="search" maxlength="160"
+    /></label>
+    <label
+      >{{ p.t('Status')
+      }}<select formControlName="status">
         <option value="">{{ p.t('All') }}</option>
         @for (status of ['PENDING', 'CONFIRMED', 'CANCELLED', 'REJECTED']; track status) {
           <option [value]="status">{{ p.t(status) }}</option>
@@ -19,19 +22,21 @@
       </select></label
     >
     <label
-      >{{ p.t('Sort by') }}<select formControlName="sort">
+      >{{ p.t('Sort by')
+      }}<select formControlName="sort">
         <option value="createdAt">{{ p.t('Requested') }}</option>
         <option value="bookingDate">{{ p.t('Event date') }}</option>
         <option value="totalPrice">{{ p.t('Price') }}</option>
       </select></label
     >
     <label
-      >{{ p.t('Order') }}<select formControlName="direction">
+      >{{ p.t('Order')
+      }}<select formControlName="direction">
         <option value="DESC">{{ p.t('Descending') }}</option>
         <option value="ASC">{{ p.t('Ascending') }}</option>
       </select></label
     >
-    <button [disabled]="busy()">{{ p.t('Search') }}</button>
+    <button class="action" [disabled]="busy()">{{ p.t('Search') }}</button>
   </form>
   @if (result(); as data) {
     <div class="cards">
@@ -44,9 +49,9 @@
             <p>{{ b.customer.fullName }}</p>
           }
           <header>
-            <strong>{{ b.totalPrice }} ILS</strong>
+            <strong>{{ b.totalPrice }} {{ p.t('ILS') }}</strong>
             <button
-              class="secondary"
+              class="action secondary"
               [disabled]="busy()"
               (click)="showPrice(b.id)"
               [attr.aria-expanded]="details()?.id === b.id"
@@ -56,21 +61,34 @@
           </header>
           @if (details(); as price) {
             @if (price.id === b.id) {
-              <p>Hall · {{ price.hallPrice }} ILS</p>
+              <p>{{ p.t('Hall') }} · {{ price.hallPrice }} {{ p.t('ILS') }}</p>
               @for (line of price.services; track $index) {
-                <p>{{ line.serviceName }} × {{ line.quantity }} · {{ line.subtotal }} ILS</p>
+                <p>
+                  {{ line.serviceName }} × {{ line.quantity }} · {{ line.subtotal }}
+                  {{ p.t('ILS') }}
+                </p>
               }
             }
           }
           @if (b.status === 'PENDING' && account.role !== 'ADMIN') {
             <footer>
               @if (account.role === 'CUSTOMER') {
-                <button [disabled]="busy()" class="secondary" (click)="change(b.id, 'cancel')">
+                <button
+                  [disabled]="busy()"
+                  class="action secondary"
+                  (click)="change(b.id, 'cancel')"
+                >
                   {{ p.t('Cancel request') }}
                 </button>
               } @else {
-                <button [disabled]="busy()" (click)="change(b.id, 'confirm')">{{ p.t('Confirm') }}</button>
-                <button [disabled]="busy()" class="secondary" (click)="change(b.id, 'reject')">
+                <button class="action" [disabled]="busy()" (click)="change(b.id, 'confirm')">
+                  {{ p.t('Confirm') }}
+                </button>
+                <button
+                  [disabled]="busy()"
+                  class="action secondary"
+                  (click)="change(b.id, 'reject')"
+                >
                   {{ p.t('Reject') }}
                 </button>
               }
@@ -83,21 +101,25 @@
     </div>
     @if (data.totalPages > 1) {
       <nav>
-        <button [disabled]="busy() || data.page === 1" (click)="load(data.page - 1)">
+        <button class="action" [disabled]="busy() || data.page === 1" (click)="load(data.page - 1)">
           {{ p.t('Previous') }}
         </button>
-        Page {{ data.page }} of {{ data.totalPages }}
-        <button [disabled]="busy() || data.page === data.totalPages" (click)="load(data.page + 1)">
+        {{ data.page }} / {{ data.totalPages }}
+        <button
+          class="action"
+          [disabled]="busy() || data.page === data.totalPages"
+          (click)="load(data.page + 1)"
+        >
           {{ p.t('Next') }}
         </button>
       </nav>
     }
   }
 } @else {
-  <a routerLink="/login">Sign in</a>
+  <a routerLink="/login">{{ p.t('Sign in') }}</a>
 }
 @if (error()) {
-  <p role="alert">{{ error() }}</p>
+  <p role="alert">{{ p.t(error()) }}</p>
 }
 @if (busy()) {
   <p role="status">{{ p.t('Loading…') }}</p>

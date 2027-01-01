@@ -33,6 +33,23 @@ export function shiftMonth(month: string, by: number) {
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
 }
 
+// Date inputs use ISO dates. Step in UTC so daylight saving never skips a day.
+export function dateRange(from: string, to: string, today: string): string[] {
+  if (!from || !to || from < today || to < from) return [];
+  const start = Date.parse(from);
+  const end = Date.parse(to);
+  const day = 86400000;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end - start >= 62 * day) return [];
+  if (
+    new Date(start).toISOString().slice(0, 10) !== from ||
+    new Date(end).toISOString().slice(0, 10) !== to
+  )
+    return [];
+  const dates = [];
+  for (let t = start; t <= end; t += day) dates.push(new Date(t).toISOString().slice(0, 10));
+  return dates;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AvailabilityApi {
   private readonly http = inject(HttpClient);

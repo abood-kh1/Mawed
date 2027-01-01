@@ -6,7 +6,7 @@ import { environment } from '../../../environments/environment';
 import { authInterceptor, Session } from '../auth/session';
 import { AvailabilityCalendar } from './availability-calendar';
 import { AvailabilityPage } from './availability.page';
-import { OwnerMonth, shiftMonth } from './availability.service';
+import { dateRange, OwnerMonth, shiftMonth } from './availability.service';
 
 const base = environment.apiBaseUrl + '/halls/hall/availability';
 const month: OwnerMonth = {
@@ -46,6 +46,57 @@ describe('Availability', () => {
     return http;
   }
   afterEach(() => http.verify());
+
+  it('includes both endpoints across months and rejects invalid or excessive ranges', () => {
+    configure();
+    const today = '2028-01-01';
+    expect(dateRange('2028-02-28', '2028-03-01', today)).toEqual([
+      '2028-02-28',
+      '2028-02-29',
+      '2028-03-01',
+    ]);
+    expect(dateRange(today, today, today)).toEqual([today]);
+    expect(dateRange(today, '2028-03-02', today)).toHaveLength(62);
+    expect(dateRange(today, '2028-03-03', today)).toEqual([]);
+    expect(dateRange('2027-12-31', today, today)).toEqual([]);
+    expect(dateRange('2028-01-02', today, today)).toEqual([]);
+    expect(dateRange('2028-02-30', '2028-03-03', today)).toEqual([]);
+  });
+
+  it('allows customers to choose available days only', () => {
+    configure();
+    const calendar = TestBed.createComponent(AvailabilityCalendar);
+    calendar.componentRef.setInput('view', month);
+    calendar.componentRef.setInput('selectable', true);
+    calendar.componentRef.setInput('owner', false);
+    calendar.detectChanges();
+    const buttons = calendar.nativeElement.querySelectorAll('button');
+    const picked: string[] = [];
+    calendar.componentInstance.toggle.subscribe((d) => picked.push(d));
+    for (const i of [0, 4, 5, 7]) buttons[i].click();
+    expect(picked).toEqual(['2030-03-08']);
+  });
+
+  it('confirms an entire range before sending one request', () => {
+    const http = setup();
+    const dialog = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const fixture = TestBed.createComponent(AvailabilityPage);
+    fixture.detectChanges();
+    http.expectOne(base + '/mine').flush(month);
+    const page = fixture.componentInstance;
+    page.changeMode();
+    page.from.set('2030-03-31');
+    page.to.set('2030-04-01');
+    page.close();
+    http.expectNone(base + '/block');
+    page.close();
+    expect(dialog).toHaveBeenCalled();
+    const req = http.expectOne(base + '/block');
+    expect(req.request.body.dates).toEqual(['2030-03-31', '2030-04-01']);
+    req.flush({ blocked: req.request.body.dates, alreadyBlocked: [] });
+    http.expectOne(base + '/mine?month=2030-03').flush(month);
+    expect(page.range()).toEqual([]);
+  });
 
   it('moves between months across year ends', () => {
     configure();

@@ -70,7 +70,7 @@ export class BookingsPage {
         : action === 'cancel'
           ? 'Cancel this request?'
           : 'Reject this request?';
-    if (!confirm(message)) return;
+    if (!confirm(this.p.t(message))) return;
     this.busy.set(true);
     this.api.change(id, action).subscribe({
       next: () => this.load(),

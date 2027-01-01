@@ -1,6 +1,8 @@
 # Mawed · موعد
 
-Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes authentication, hall management and full-day booking requests. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md) and [latest checks](docs/tasks/TASK-007.md).
+Wedding hall booking course project, SDEV 3308 / MOBC 4314. The application includes authentication, hall management and full-day booking requests. See [scope](docs/PROJECT_SCOPE.md), [architecture](docs/ARCHITECTURE.md) and [test results and demo checklist](docs/DEMO.md).
+
+[Open Mawed](https://mawed-chi.vercel.app/) · [API health](https://mawed-api.onrender.com/api/health)
 
 ## Prerequisites
 
@@ -48,7 +50,7 @@ $env:SEED_PASSWORD = Read-Host 'Development fixture password' -MaskInput
 try { npm run seed } finally { Remove-Item Env:SEED_PASSWORD }
 ```
 
-The seed accepts the example Compose URLs on 127.0.0.1 only. It creates five fictional accounts (demo0 through demo4 at example.test), three halls and sample records. SQL uses a single transaction, separate scrypt salts and dates relative to Asia/Gaza. Stable IDs prevent duplicates. Reruns skip the existing SQL fixture group, preserve passwords and dates, and insert missing auxiliary documents. They do not repair edited SQL data. Inspect conflicts manually. Keep the seed password out of version control.
+The seed accepts the example Compose URLs on 127.0.0.1 only. It creates five fictional accounts (demo0 through demo4 at example.test), eight halls with local photos, two services per hall and sample records. SQL uses a single transaction, separate scrypt salts and dates relative to Asia/Gaza. Stable IDs prevent duplicates. Reruns skip the existing SQL fixture group, preserve passwords and dates, and insert missing auxiliary documents. They do not repair edited SQL data. Inspect conflicts manually. Keep the seed password out of version control.
 
 ## Start the applications
 
@@ -69,13 +71,13 @@ cd frontend
 npm start
 ```
 
-Open [Mawed](http://localhost:4200) and look for **Backend connected**. The [health endpoint](http://localhost:3000/api/health) should return `{"status":"ok","service":"mawed-backend"}`. Inspect [Swagger](http://localhost:3000/api/docs) or [OpenAPI JSON](http://localhost:3000/api/docs-json). If unavailable, check the backend logs, ports and exact browser origin, then select **Try again**.
+Open [Mawed](http://localhost:4200) and browse the halls. The [health endpoint](http://localhost:3000/api/health) should return `{"status":"ok","service":"mawed-backend"}`. Inspect [Swagger](http://localhost:3000/api/docs) or [OpenAPI JSON](http://localhost:3000/api/docs-json). If unavailable, check the backend logs, ports and exact browser origin.
 
 Angular development uses `frontend/src/environments/environment.development.ts`. Update its API URL if PORT changes. Production builds use `environment.ts` and expect same-origin routing for `/api`. Never put secrets in browser configuration.
 
 ## Tests and production builds
 
-Run from the repository root. These tests use Angular HTTP testing utilities and isolated Nest modules with an in-memory user repository. The separate database suite below exercises the real authentication module with PostgreSQL.
+Run from the repository root. These tests use Angular HTTP testing utilities and isolated Nest modules. The separate database suite below exercises Postgres and MongoDB with real repositories.
 
 ```sh
 npm test --prefix frontend -- --watch=false
@@ -93,7 +95,7 @@ Open [Browse halls](http://localhost:4200/halls) without signing in. Register as
 
 ## Bookings
 
-Sign in as a customer, browse halls and open View details. Choose a date and guest count, check the price, select any extras and submit. Open Bookings from My account to review requests. Owners can confirm or reject pending requests for their halls. Admins have read-only access. See [TASK-007](docs/tasks/TASK-007.md) for the walkthrough and team dependencies.
+Sign in as a customer, browse halls and open View details. Pick an available day from the calendar, enter the guest count, check the price, select any extras and submit. Open Bookings to review requests. Owners can confirm or reject pending requests for their halls. In My halls → Availability, owners can close or reopen individual days or a range of up to 62 days. Admins have read-only access to bookings. See [availability](docs/tasks/TASK-006.md) and [bookings](docs/tasks/TASK-007.md).
 
 ## Authentication (TASK-003R)
 

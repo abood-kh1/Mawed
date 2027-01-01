@@ -1,3 +1,5 @@
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MonthView } from '../availability/availability.service';
 import { Preferences } from '../preferences/preferences';
 import { Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -21,7 +23,8 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
     <p>{{ p.t('Check the date and price first, then choose any extras.') }}</p>
     <form [formGroup]="form" (ngSubmit)="check()">
       <label
-        >{{ p.t('Event date') }}<input
+        >{{ p.t('Event date')
+        }}<input
           type="date"
           formControlName="bookingDate"
           required
@@ -29,7 +32,8 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
           [readOnly]="busy()"
       /></label>
       <label
-        >{{ p.t('Guests') }}<input
+        >{{ p.t('Guests')
+        }}<input
           type="number"
           formControlName="guestCount"
           required
@@ -47,7 +51,7 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
                 [checked]="selected.includes(option.id)"
                 [disabled]="busy()"
                 (change)="toggle(option.id)"
-              />{{ option.name }} · {{ option.price }} ILS
+              />{{ option.name }} · {{ option.price }} {{ p.t('ILS') }}
               {{ p.t(option.pricingType === 'FIXED' ? 'flat fee' : 'per guest') }}</label
             >
           }
@@ -55,22 +59,32 @@ import { BookingsService, Quote, bookingError } from './bookings.service';
       }
       @if (quote(); as q) {
         <div class="wide" role="status">
-          {{ p.t('Hall') }} · {{ q.hallPrice }} ILS
+          {{ p.t('Hall') }} · {{ q.hallPrice }} {{ p.t('ILS') }}
           @for (line of q.services; track $index) {
-            <p>{{ line.serviceName }} × {{ line.quantity }} · {{ line.subtotal }} ILS</p>
+            <p>
+              {{ line.serviceName }} × {{ line.quantity }} · {{ line.subtotal }} {{ p.t('ILS') }}
+            </p>
           }
           <hr />
-          <h2>{{ p.t('Total') }} {{ q.totalPrice }} ILS</h2>
-          <p>{{ p.t('The owner will review your request. The day is reserved only after confirmation.') }}</p>
+          <h2>{{ p.t('Total') }} {{ q.totalPrice }} {{ p.t('ILS') }}</h2>
+          <p>
+            {{
+              p.t(
+                'The owner will review your request. The day is reserved only after confirmation.'
+              )
+            }}
+          </p>
         </div>
         <button class="action wide" type="button" [disabled]="busy()" (click)="submit()">
           {{ p.t('Submit request') }}
         </button>
       } @else {
-        <button class="action wide" [disabled]="busy()">{{ p.t('Check price and availability') }}</button>
+        <button class="action wide" [disabled]="busy()">
+          {{ p.t('Check price and availability') }}
+        </button>
       }
       @if (error()) {
-        <p class="wide" role="alert">{{ error() }}</p>
+        <p class="wide" role="alert">{{ p.t(error()) }}</p>
       }
     </form>
   </section>`,
@@ -85,6 +99,11 @@ export class BookingForm {
     bookingDate: ['', Validators.required],
     guestCount: [1, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
   });
+  calendar = input<MonthView | null>(null);
+  date = toSignal(this.form.controls.bookingDate.valueChanges, { initialValue: '' });
+  chooseDay(date: string) {
+    if (!this.busy()) this.form.controls.bookingDate.setValue(date);
+  }
   busy = signal(false);
   error = signal('');
   quote = signal<Quote | null>(null);
@@ -111,10 +130,15 @@ export class BookingForm {
     const input = this.data();
     if (this.form.invalid || input.bookingDate < this.today) {
       this.error.set(
-        'Choose today or later and enter 1 to ' +
-          this.hall().capacity +
-          ' guests (whole numbers only).',
+        this.p
+          .t('Choose today or later and enter 1 to {max} guests (whole numbers only).')
+          .replace('{max}', String(this.hall().capacity)),
       );
+      return;
+    }
+    const day = this.calendar()?.days.find((d) => d.date === input.bookingDate);
+    if (day && day.status !== 'AVAILABLE') {
+      this.error.set('This day is unavailable. Choose another date.');
       return;
     }
     this.busy.set(true);

@@ -64,26 +64,33 @@ async function seed() {
         const days = await m.query(
           "SELECT ((now() AT TIME ZONE 'Asia/Gaza')::date + n)::text AS day FROM generate_series(14,17) n ORDER BY n",
         );
-        for (const [i, name] of [
-          'Olive Terrace',
-          'Jasmine Garden',
-          'Moonlit Courtyard',
-        ].entries()) {
+        // More than one page of halls for local search and sorting demonstrations.
+        const halls = [
+          ['Olive Terrace', 'Hebron', 250, '3200.00', '/halls/featured-lotus.webp'],
+          ['Jasmine Garden', 'Bethlehem', 320, '3600.00', '/halls/featured-02.webp'],
+          ['Moonlit Courtyard', 'Ramallah', 180, '2800.00', '/halls/featured-03.webp'],
+          ['Golden Arch', 'Hebron', 450, '4700.00', '/halls/featured-04.webp'],
+          ['Rose Palace', 'Nablus', 400, '4100.00', '/halls/featured-05.webp'],
+          ['Lily Hall', 'Bethlehem', 120, '2300.00', '/halls/featured-06.webp'],
+          ['Garden House', 'Ramallah', 500, '5200.00', '/home/halls.jpg'],
+          ['Sunset Ballroom', 'Jericho', 350, '3900.00', '/ballroom.jpg'],
+        ] as const;
+        for (const [i, [name, city, capacity, dailyPrice, imageUrl]] of halls.entries()) {
           const hallId = id(10 + i);
           await m.insert(Hall, {
             id: hallId,
             ownerId: id(1 + (i % 2)),
             name,
-            city: ['Hebron', 'Bethlehem', 'Ramallah'][i],
+            city,
             address: 'Orchard Street ' + (i + 1),
-            capacity: 250,
-            dailyPrice: '3200.00',
+            capacity, dailyPrice, imageUrl,
           });
           await lockHall(m, hallId);
           await m.insert(HallService, [
             { id: id(20 + i), hallId, name: 'Flowers', price: '250.00', pricingType: 'FIXED' },
             { id: id(30 + i), hallId, name: 'Dessert', price: '12.50', pricingType: 'PER_GUEST' },
           ]);
+          if (i >= 3) continue;
           const bookingId = id(40 + i);
           await m.insert(Booking, {
             id: bookingId,
@@ -91,9 +98,9 @@ async function seed() {
             customerId: id(3 + (i % 2)),
             bookingDate: days[i].day,
             guestCount: 100,
-            hallPrice: '3200.00',
+            hallPrice: dailyPrice,
             servicesTotal: '250.00',
-            totalPrice: '3450.00',
+            totalPrice: (Number(dailyPrice) + 250).toFixed(2),
             status: i === 0 ? 'CONFIRMED' : i === 1 ? 'PENDING' : 'REJECTED',
           });
           await m.insert(BookingService, {
